@@ -46,7 +46,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
+      <nav className="flex-1 py-2 space-y-0.5 px-2 overflow-y-auto">
         {navItems.map(({ to, icon: Icon, label, end, badge }) => (
           <NavLink
             key={to}
@@ -55,17 +55,17 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-md"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )
             }
           >
-            <Icon className="h-5 w-5 shrink-0" />
+            <Icon className="h-4 w-4 shrink-0" />
             {!collapsed && <span className="flex-1 text-right">{label}</span>}
             {!collapsed && badge && (
-              <Badge variant="destructive" className="text-[10px] h-5 min-w-5 flex items-center justify-center">
+              <Badge variant="destructive" className="text-[9px] h-4 min-w-4 flex items-center justify-center px-1">
                 {badge}
               </Badge>
             )}
@@ -147,7 +147,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 md:p-6 overflow-y-auto">
+        <main className="flex-1 p-3 md:p-5 overflow-y-auto">
           {children}
         </main>
       </div>
