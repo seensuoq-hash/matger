@@ -3,10 +3,7 @@ import AdminLayout from "../components/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TrendingUp, MapPin, Users, Package } from "lucide-react";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, AreaChart, Area
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from "recharts";
 
 const weeklyData = [
   { label: "السبت", revenue: 4200, orders: 12 }, { label: "الأحد", revenue: 3800, orders: 10 },
@@ -14,18 +11,15 @@ const weeklyData = [
   { label: "الأربعاء", revenue: 5800, orders: 17 }, { label: "الخميس", revenue: 7200, orders: 20 },
   { label: "الجمعة", revenue: 6100, orders: 18 },
 ];
-
 const monthlyData = [
   { label: "يناير", revenue: 32000, orders: 85 }, { label: "فبراير", revenue: 35000, orders: 92 },
   { label: "مارس", revenue: 41000, orders: 110 }, { label: "أبريل", revenue: 38000, orders: 98 },
   { label: "مايو", revenue: 45000, orders: 125 }, { label: "يونيو", revenue: 52000, orders: 140 },
 ];
-
 const yearlyData = [
   { label: "2023", revenue: 280000, orders: 720 }, { label: "2024", revenue: 350000, orders: 920 },
   { label: "2025", revenue: 420000, orders: 1100 }, { label: "2026", revenue: 243000, orders: 650 },
 ];
-
 const dataSets: Record<string, typeof monthlyData> = { weekly: weeklyData, monthly: monthlyData, yearly: yearlyData };
 
 const regionSales = [
@@ -35,14 +29,12 @@ const regionSales = [
   { region: "إب", value: 10, color: "hsl(var(--destructive))" },
   { region: "أخرى", value: 10, color: "hsl(var(--muted-foreground))" },
 ];
-
 const customerTypeRevenue = [
   { type: "تجزئة", revenue: 45000, color: "hsl(var(--primary))" },
   { type: "ورش", revenue: 85000, color: "hsl(var(--accent))" },
   { type: "حكومي", revenue: 65000, color: "hsl(var(--warning))" },
   { type: "جملة", revenue: 120000, color: "hsl(var(--destructive))" },
 ];
-
 const topProducts = [
   { name: "بواجي NGK إيريديوم", sold: 189, revenue: 17010 },
   { name: "تيل فرامل سيراميك", sold: 154, revenue: 15400 },
@@ -54,10 +46,7 @@ const topProducts = [
 const exportCSV = (data: Record<string, any>[], filename: string) => {
   if (!data.length) return;
   const headers = Object.keys(data[0]);
-  const csv = [
-    headers.join(","),
-    ...data.map(row => headers.map(h => `"${row[h]}"`).join(","))
-  ].join("\n");
+  const csv = [headers.join(","), ...data.map(row => headers.map(h => `"${row[h]}"`).join(","))].join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -68,118 +57,82 @@ const exportCSV = (data: Record<string, any>[], filename: string) => {
 
 const AdminReports = () => {
   const [period, setPeriod] = useState("monthly");
-
   const currentData = dataSets[period] || monthlyData;
   const totalRevenue = currentData.reduce((a, d) => a + d.revenue, 0);
   const totalOrders = currentData.reduce((a, d) => a + d.orders, 0);
 
-  const handleExportSales = () => exportCSV(currentData.map(d => ({ الفترة: d.label, الإيرادات: d.revenue, الطلبات: d.orders })), "تقرير_المبيعات");
-  const handleExportProducts = () => exportCSV(topProducts, "المنتجات_الأكثر_مبيعاً");
-  const handleExportRegions = () => exportCSV(regionSales, "المبيعات_حسب_المنطقة");
-
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl md:text-2xl font-bold text-foreground">التقارير والإحصائيات</h1>
-            <p className="text-sm text-muted-foreground mt-1">تحليل شامل لأداء المتجر</p>
+            <h1 className="text-lg font-bold text-foreground">التقارير والإحصائيات</h1>
+            <p className="text-[11px] text-muted-foreground">تحليل شامل لأداء المتجر</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-32 h-9 text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="weekly">أسبوعي</SelectItem>
-                <SelectItem value="monthly">شهري</SelectItem>
-                <SelectItem value="yearly">سنوي</SelectItem>
-              </SelectContent>
+              <SelectTrigger className="w-28 h-7 text-[10px]"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="weekly">أسبوعي</SelectItem><SelectItem value="monthly">شهري</SelectItem><SelectItem value="yearly">سنوي</SelectItem></SelectContent>
             </Select>
             <Select onValueChange={(v) => {
-              if (v === "sales") handleExportSales();
-              if (v === "products") handleExportProducts();
-              if (v === "regions") handleExportRegions();
+              if (v === "sales") exportCSV(currentData.map(d => ({ الفترة: d.label, الإيرادات: d.revenue, الطلبات: d.orders })), "تقرير_المبيعات");
+              if (v === "products") exportCSV(topProducts, "المنتجات_الأكثر_مبيعاً");
+              if (v === "regions") exportCSV(regionSales, "المبيعات_حسب_المنطقة");
             }}>
-              <SelectTrigger className="w-36 h-9 text-xs"><SelectValue placeholder="📥 تصدير CSV" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="sales">تقرير المبيعات</SelectItem>
-                <SelectItem value="products">أكثر المنتجات مبيعاً</SelectItem>
-                <SelectItem value="regions">المبيعات حسب المنطقة</SelectItem>
-              </SelectContent>
+              <SelectTrigger className="w-28 h-7 text-[10px]"><SelectValue placeholder="📥 تصدير" /></SelectTrigger>
+              <SelectContent><SelectItem value="sales">المبيعات</SelectItem><SelectItem value="products">المنتجات</SelectItem><SelectItem value="regions">المناطق</SelectItem></SelectContent>
             </Select>
           </div>
         </div>
 
-        {/* Summary KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           {[
-            { label: "إجمالي الإيرادات", value: `${totalRevenue.toLocaleString()} ر.س`, icon: TrendingUp },
-            { label: "إجمالي الطلبات", value: totalOrders.toLocaleString(), icon: Package },
+            { label: "الإيرادات", value: `${totalRevenue.toLocaleString()} ر.س`, icon: TrendingUp },
+            { label: "الطلبات", value: totalOrders.toLocaleString(), icon: Package },
             { label: "العملاء النشطين", value: "1,847", icon: Users },
-            { label: "المناطق المخدومة", value: "11", icon: MapPin },
+            { label: "المناطق", value: "11", icon: MapPin },
           ].map((kpi) => (
-            <Card key={kpi.label}>
-              <CardContent className="p-4">
-                <kpi.icon className="h-5 w-5 text-primary mb-2" />
-                <p className="text-lg font-bold text-foreground">{kpi.value}</p>
-                <p className="text-[10px] text-muted-foreground">{kpi.label}</p>
-              </CardContent>
-            </Card>
+            <Card key={kpi.label}><CardContent className="p-2"><kpi.icon className="h-4 w-4 text-primary mb-0.5" /><p className="text-base font-bold text-foreground">{kpi.value}</p><p className="text-[9px] text-muted-foreground">{kpi.label}</p></CardContent></Card>
           ))}
         </div>
 
-        {/* Revenue chart */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">الإيرادات والطلبات ({period === "weekly" ? "أسبوعي" : period === "monthly" ? "شهري" : "سنوي"})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
+          <CardHeader className="pb-1 px-3 pt-2"><CardTitle className="text-[11px] font-semibold">الإيرادات ({period === "weekly" ? "أسبوعي" : period === "monthly" ? "شهري" : "سنوي"})</CardTitle></CardHeader>
+          <CardContent className="px-1 pb-2">
+            <ResponsiveContainer width="100%" height={180}>
               <AreaChart data={currentData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(v: number) => `${v.toLocaleString()} ر.س`} />
+                <XAxis dataKey="label" tick={{ fontSize: 9 }} />
+                <YAxis tick={{ fontSize: 9 }} />
+                <Tooltip formatter={(v: number) => `${v.toLocaleString()} ر.س`} contentStyle={{ fontSize: 10 }} />
                 <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.15} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">المبيعات حسب المنطقة</CardTitle></CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={regionSales} cx="50%" cy="50%" innerRadius={45} outerRadius={75} dataKey="value">
-                    {regionSales.map((e, i) => <Cell key={i} fill={e.color} />)}
-                  </Pie>
-                  <Tooltip formatter={(v: number) => `${v}%`} />
-                </PieChart>
+            <CardHeader className="pb-1 px-3 pt-2"><CardTitle className="text-[11px] font-semibold">حسب المنطقة</CardTitle></CardHeader>
+            <CardContent className="px-1 pb-2">
+              <ResponsiveContainer width="100%" height={150}>
+                <PieChart><Pie data={regionSales} cx="50%" cy="50%" innerRadius={35} outerRadius={55} dataKey="value">{regionSales.map((e, i) => <Cell key={i} fill={e.color} />)}</Pie><Tooltip formatter={(v: number) => `${v}%`} contentStyle={{ fontSize: 10 }} /></PieChart>
               </ResponsiveContainer>
-              <div className="flex flex-wrap gap-2 mt-2 justify-center">
-                {regionSales.map((r) => (
-                  <span key={r.region} className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                    <span className="h-2 w-2 rounded-full" style={{ background: r.color }} />
-                    {r.region} ({r.value}%)
-                  </span>
-                ))}
+              <div className="flex flex-wrap gap-1.5 mt-1 justify-center">
+                {regionSales.map((r) => <span key={r.region} className="flex items-center gap-0.5 text-[9px] text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full" style={{ background: r.color }} />{r.region}</span>)}
               </div>
             </CardContent>
           </Card>
-
           <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">الإيرادات حسب نوع العميل</CardTitle></CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={200}>
+            <CardHeader className="pb-1 px-3 pt-2"><CardTitle className="text-[11px] font-semibold">حسب نوع العميل</CardTitle></CardHeader>
+            <CardContent className="px-1 pb-2">
+              <ResponsiveContainer width="100%" height={150}>
                 <BarChart data={customerTypeRevenue} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis type="number" tick={{ fontSize: 10 }} />
-                  <YAxis type="category" dataKey="type" tick={{ fontSize: 11 }} width={50} />
-                  <Tooltip formatter={(v: number) => `${v.toLocaleString()} ر.س`} />
-                  <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
-                    {customerTypeRevenue.map((e, i) => <Cell key={i} fill={e.color} />)}
-                  </Bar>
+                  <XAxis type="number" tick={{ fontSize: 9 }} />
+                  <YAxis type="category" dataKey="type" tick={{ fontSize: 10 }} width={40} />
+                  <Tooltip formatter={(v: number) => `${v.toLocaleString()} ر.س`} contentStyle={{ fontSize: 10 }} />
+                  <Bar dataKey="revenue" radius={[0, 3, 3, 0]}>{customerTypeRevenue.map((e, i) => <Cell key={i} fill={e.color} />)}</Bar>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -187,16 +140,13 @@ const AdminReports = () => {
         </div>
 
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">أكثر المنتجات مبيعاً</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
+          <CardHeader className="pb-1 px-3 pt-2"><CardTitle className="text-[11px] font-semibold">الأكثر مبيعاً</CardTitle></CardHeader>
+          <CardContent className="space-y-1.5 px-3 pb-2">
             {topProducts.map((p, i) => (
-              <div key={p.name} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
-                <span className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">{i + 1}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">{p.name}</p>
-                  <p className="text-[10px] text-muted-foreground">{p.sold} وحدة مباعة</p>
-                </div>
-                <span className="text-sm font-semibold text-foreground">{p.revenue.toLocaleString()} ر.س</span>
+              <div key={p.name} className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                <span className="h-6 w-6 rounded bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold">{i + 1}</span>
+                <div className="flex-1 min-w-0"><p className="text-xs font-medium text-foreground truncate">{p.name}</p><p className="text-[9px] text-muted-foreground">{p.sold} وحدة</p></div>
+                <span className="text-xs font-semibold text-foreground">{p.revenue.toLocaleString()} ر.س</span>
               </div>
             ))}
           </CardContent>
