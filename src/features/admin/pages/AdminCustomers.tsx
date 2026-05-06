@@ -2,111 +2,88 @@ import { useState } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks/usePagination";
 import AdminTablePagination from "../components/AdminTablePagination";
+import AdminEmptyState from "../components/AdminEmptyState";
 import AdminLayout from "../components/AdminLayout";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Search } from "lucide-react";
-import { customerTypes } from "@/data/yemenData";
-import { toast } from "sonner";
-import { Customer, initialCustomers } from "../components/customers/CustomerTypes";
-import CustomersTable from "../components/customers/CustomersTable";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, Users, UserCheck, UserX } from "lucide-react";
+import { useCustomers, useUpdateMutation, logActivity } from "@/hooks/useSupabaseQuery";
 import CustomerDetailDialog from "../components/customers/CustomerDetailDialog";
+import CustomersTable from "../components/customers/CustomersTable";
+import { statusColors, type Customer } from "../components/customers/CustomerTypes";
+
+const typeLabels: Record<string, string> = { retail: "عادي", workshop: "ورشة", government: "حكومي", wholesale: "جملة" };
 
 const AdminCustomers = () => {
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const { data: profiles, isLoading } = useCustomers();
+  const updateProfile = useUpdateMutation("profiles", { successMessage: "تم تحديث بيانات العميل" });
+
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("الكل");
-  const [selected, setSelected] = useState<Customer | null>(null);
-  const [banTarget, setBanTarget] = useState<Customer | null>(null);
-
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const debouncedSearch = useDebounce(search, 300);
-  const filtered = customers.filter((c) => {
+
+  // Map DB profiles to Customer interface
+  const customersList: Customer[] = (profiles || []).map(p => ({
+    id: p.id, name: p.full_name, phone: p.phone || "", type: p.customer_type,
+    typeLabel: typeLabels[p.customer_type] || "عادي", city: p.city || "",
+    totalOrders: 0, totalSpent: 0, status: p.status as Customer["status"],
+    joinDate: p.created_at.split("T")[0], document: p.document_url || undefined,
+  }));
+
+  const filtered = customersList.filter((c) => {
     const matchSearch = c.name.includes(debouncedSearch) || c.phone.includes(debouncedSearch);
     const matchType = typeFilter === "الكل" || c.type === typeFilter;
     return matchSearch && matchType;
   });
   const pagination = usePagination(filtered, { pageSize: 8 });
-  const typeCounts = { retail: customers.filter(c => c.type === "retail").length, workshop: customers.filter(c => c.type === "workshop").length, government: customers.filter(c => c.type === "government").length, wholesale: customers.filter(c => c.type === "wholesale").length };
 
-  const handleActivate = (id: string) => {
-    setCustomers(prev => prev.map(c => c.id === id ? { ...c, status: "نشط" } : c));
-    setSelected(prev => prev && prev.id === id ? { ...prev, status: "نشط" } : prev);
-    toast.success("تم تفعيل الحساب بنجاح");
+  const handleStatusChange = (customerId: string, status: Customer["status"]) => {
+    updateProfile.mutate({ id: customerId, status } as any);
+    logActivity("تحديث عميل", "العملاء", `تغيير حالة العميل إلى ${status}`);
+    if (selectedCustomer?.id === customerId) setSelectedCustomer({ ...selectedCustomer, status });
   };
-  const handleSuspend = (id: string) => {
-    setCustomers(prev => prev.map(c => c.id === id ? { ...c, status: "معلق" } : c));
-    setSelected(prev => prev && prev.id === id ? { ...prev, status: "معلق" } : prev);
-    toast.success("تم تعليق الحساب");
-  };
-  const handleBan = () => {
-    if (!banTarget) return;
-    setCustomers(prev => prev.map(c => c.id === banTarget.id ? { ...c, status: "محظور" } : c));
-    setSelected(prev => prev && prev.id === banTarget.id ? { ...prev, status: "محظور" } : prev);
-    toast.success(`تم حظر "${banTarget.name}"`);
-    setBanTarget(null);
-  };
+
+  if (isLoading) return <AdminLayout><div className="space-y-3"><Skeleton className="h-8 w-48" /><Skeleton className="h-64" /></div></AdminLayout>;
 
   return (
     <AdminLayout>
       <div className="space-y-3">
         <div>
           <h1 className="text-lg font-bold text-foreground">إدارة العملاء</h1>
-          <p className="text-[11px] text-muted-foreground">{customers.length} عميل مسجل</p>
+          <p className="text-[11px] text-muted-foreground">{customersList.length} عميل مسجل</p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          {customerTypes.map((ct) => (
-            <Card key={ct.type} className="cursor-pointer hover:shadow-sm transition-shadow" onClick={() => setTypeFilter(ct.type)}>
-              <CardContent className="p-2 text-center">
-                <span className="text-xl">{ct.icon}</span>
-                <p className="text-base font-bold text-foreground mt-0.5">{typeCounts[ct.type as keyof typeof typeCounts]}</p>
-                <p className="text-[9px] text-muted-foreground">{ct.label}</p>
-                <p className="text-[9px] text-primary font-medium">خصم {ct.discountPercent}%</p>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid grid-cols-3 gap-2">
+          <Card><CardContent className="p-2 text-center"><Users className="h-4 w-4 text-primary mx-auto mb-0.5" /><p className="text-base font-bold text-foreground">{customersList.length}</p><p className="text-[9px] text-muted-foreground">الإجمالي</p></CardContent></Card>
+          <Card><CardContent className="p-2 text-center"><UserCheck className="h-4 w-4 text-primary mx-auto mb-0.5" /><p className="text-base font-bold text-foreground">{customersList.filter(c => c.status === "نشط").length}</p><p className="text-[9px] text-muted-foreground">نشط</p></CardContent></Card>
+          <Card><CardContent className="p-2 text-center"><UserX className="h-4 w-4 text-destructive mx-auto mb-0.5" /><p className="text-base font-bold text-foreground">{customersList.filter(c => c.status === "محظور").length}</p><p className="text-[9px] text-muted-foreground">محظور</p></CardContent></Card>
         </div>
 
         <Card><CardContent className="p-2">
           <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input placeholder="بحث بالاسم أو رقم الهاتف..." value={search} onChange={(e) => setSearch(e.target.value)} className="pr-8 h-8 text-xs" />
-            </div>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full sm:w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="الكل">الكل</SelectItem>
-                {customerTypes.map((ct) => <SelectItem key={ct.type} value={ct.type}>{ct.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <div className="relative flex-1"><Search className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" /><Input placeholder="بحث بالاسم أو الهاتف..." value={search} onChange={(e) => setSearch(e.target.value)} className="pr-8 h-8 text-xs" /></div>
+            <Select value={typeFilter} onValueChange={setTypeFilter}><SelectTrigger className="w-full sm:w-28 h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="الكل">الكل</SelectItem><SelectItem value="retail">عادي</SelectItem><SelectItem value="workshop">ورشة</SelectItem><SelectItem value="government">حكومي</SelectItem><SelectItem value="wholesale">جملة</SelectItem></SelectContent></Select>
           </div>
         </CardContent></Card>
 
         <Card>
           <CardContent className="p-0">
-            <CustomersTable customers={pagination.paginatedItems} onView={setSelected} />
+            <CustomersTable customers={pagination.paginatedItems} onView={setSelectedCustomer} />
           </CardContent>
           <AdminTablePagination {...pagination} />
         </Card>
 
-        <CustomerDetailDialog customer={selected} onClose={() => setSelected(null)} onActivate={handleActivate} onSuspend={handleSuspend} onBan={setBanTarget} />
-
-        <AlertDialog open={!!banTarget} onOpenChange={() => setBanTarget(null)}>
-          <AlertDialogContent dir="rtl">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="text-sm">تأكيد الحظر</AlertDialogTitle>
-              <AlertDialogDescription className="text-xs">هل أنت متأكد من حظر "{banTarget?.name}"؟</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="flex-row-reverse gap-2">
-              <AlertDialogCancel className="h-8 text-xs">إلغاء</AlertDialogCancel>
-              <AlertDialogAction onClick={handleBan} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8 text-xs">حظر</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <CustomerDetailDialog
+          customer={selectedCustomer}
+          onClose={() => setSelectedCustomer(null)}
+          onActivate={(id) => handleStatusChange(id, "نشط")}
+          onSuspend={(id) => handleStatusChange(id, "معلق")}
+          onBan={(c) => handleStatusChange(c.id, "محظور")}
+        />
       </div>
     </AdminLayout>
   );

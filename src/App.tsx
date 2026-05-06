@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/contexts/CartContext";
 import { CompareProvider } from "@/contexts/CompareContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 // Feature: Catalog
 import Index from "@/features/catalog/pages/Index";
@@ -66,59 +68,65 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <CurrencyProvider>
-        <CartProvider>
-          <CompareProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/product/:id" element={<ProductDetail />} />
-                <Route path="/orders" element={<Orders />} />
-                <Route path="/categories" element={<Categories />} />
-                <Route path="/chat" element={<Chat />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/search" element={<Search />} />
-                <Route path="/vehicle-select" element={<VehicleSelect />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/addresses" element={<Addresses />} />
-                <Route path="/order-confirmation" element={<OrderConfirmation />} />
-                <Route path="/order-tracking/:id" element={<OrderTracking />} />
-                <Route path="/wishlist" element={<Wishlist />} />
-                <Route path="/notifications" element={<Notifications />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/quote-request" element={<QuoteRequest />} />
-                <Route path="/compare" element={<Compare />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/onboarding" element={<Onboarding />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/deals" element={<Deals />} />
-                <Route path="/payment-methods" element={<PaymentMethods />} />
-                <Route path="/customer-registration" element={<CustomerRegistration />} />
-                <Route path="/return-request" element={<ReturnRequest />} />
-                <Route path="/terms" element={<Terms />} />
-                {/* Admin Routes */}
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/admin/products" element={<AdminProducts />} />
-                <Route path="/admin/inventory" element={<AdminInventory />} />
-                <Route path="/admin/categories" element={<AdminCategories />} />
-                <Route path="/admin/orders" element={<AdminOrders />} />
-                <Route path="/admin/customers" element={<AdminCustomers />} />
-                <Route path="/admin/coupons" element={<AdminCoupons />} />
-                <Route path="/admin/delivery" element={<AdminDelivery />} />
-                <Route path="/admin/returns" element={<AdminReturns />} />
-                <Route path="/admin/notifications" element={<AdminNotifications />} />
-                <Route path="/admin/reports" element={<AdminReports />} />
-                <Route path="/admin/activity" element={<AdminActivityLog />} />
-                <Route path="/admin/settings" element={<AdminSettings />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-          </CompareProvider>
-        </CartProvider>
-      </CurrencyProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <CurrencyProvider>
+            <CartProvider>
+              <CompareProvider>
+                <Toaster />
+                <Sonner />
+                <Routes>
+                  {/* Public routes */}
+                  <Route path="/" element={<Index />} />
+                  <Route path="/product/:id" element={<ProductDetail />} />
+                  <Route path="/categories" element={<Categories />} />
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/deals" element={<Deals />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/onboarding" element={<Onboarding />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/vehicle-select" element={<VehicleSelect />} />
+                  <Route path="/compare" element={<Compare />} />
+                  <Route path="/customer-registration" element={<CustomerRegistration />} />
+
+                  {/* Authenticated routes */}
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                  <Route path="/order-confirmation" element={<ProtectedRoute><OrderConfirmation /></ProtectedRoute>} />
+                  <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+                  <Route path="/order-tracking/:id" element={<ProtectedRoute><OrderTracking /></ProtectedRoute>} />
+                  <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
+                  <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+                  <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                  <Route path="/addresses" element={<ProtectedRoute><Addresses /></ProtectedRoute>} />
+                  <Route path="/payment-methods" element={<ProtectedRoute><PaymentMethods /></ProtectedRoute>} />
+                  <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                  <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+                  <Route path="/quote-request" element={<ProtectedRoute><QuoteRequest /></ProtectedRoute>} />
+                  <Route path="/return-request" element={<ProtectedRoute><ReturnRequest /></ProtectedRoute>} />
+
+                  {/* Admin routes — require admin role */}
+                  <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminDashboard /></ProtectedRoute>} />
+                  <Route path="/admin/products" element={<ProtectedRoute requireAdmin><AdminProducts /></ProtectedRoute>} />
+                  <Route path="/admin/inventory" element={<ProtectedRoute requireAdmin><AdminInventory /></ProtectedRoute>} />
+                  <Route path="/admin/categories" element={<ProtectedRoute requireAdmin><AdminCategories /></ProtectedRoute>} />
+                  <Route path="/admin/orders" element={<ProtectedRoute requireAdmin><AdminOrders /></ProtectedRoute>} />
+                  <Route path="/admin/customers" element={<ProtectedRoute requireAdmin><AdminCustomers /></ProtectedRoute>} />
+                  <Route path="/admin/coupons" element={<ProtectedRoute requireAdmin><AdminCoupons /></ProtectedRoute>} />
+                  <Route path="/admin/delivery" element={<ProtectedRoute requireAdmin><AdminDelivery /></ProtectedRoute>} />
+                  <Route path="/admin/returns" element={<ProtectedRoute requireAdmin><AdminReturns /></ProtectedRoute>} />
+                  <Route path="/admin/notifications" element={<ProtectedRoute requireAdmin><AdminNotifications /></ProtectedRoute>} />
+                  <Route path="/admin/reports" element={<ProtectedRoute requireAdmin><AdminReports /></ProtectedRoute>} />
+                  <Route path="/admin/activity" element={<ProtectedRoute requireAdmin><AdminActivityLog /></ProtectedRoute>} />
+                  <Route path="/admin/settings" element={<ProtectedRoute requireAdmin><AdminSettings /></ProtectedRoute>} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </CompareProvider>
+            </CartProvider>
+          </CurrencyProvider>
+        </AuthProvider>
+      </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );
