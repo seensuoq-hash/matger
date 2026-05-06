@@ -72,12 +72,18 @@ const AdminCustomers = () => {
 
         <Card>
           <CardContent className="p-0">
-            <CustomersTable customers={pagination.paginatedItems} onViewCustomer={setSelectedCustomer} onStatusChange={handleStatusChange} />
+            <CustomersTable customers={pagination.paginatedItems} onView={setSelectedCustomer} />
           </CardContent>
           <AdminTablePagination {...pagination} />
         </Card>
 
-        <CustomerDetailDialog customer={selectedCustomer} onClose={() => setSelectedCustomer(null)} onStatusChange={handleStatusChange} />
+        <CustomerDetailDialog
+          customer={selectedCustomer}
+          onClose={() => setSelectedCustomer(null)}
+          onActivate={(id) => handleStatusChange(id, "نشط")}
+          onSuspend={(id) => handleStatusChange(id, "معلق")}
+          onBan={(c) => handleStatusChange(c.id, "محظور")}
+        />
       </div>
     </AdminLayout>
   );
