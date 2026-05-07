@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, MapPin, CreditCard, Truck, Check, ChevronLeft, Banknote, Building2, Smartphone, Copy, Upload, Info } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { useCart } from "@/contexts/CartContext";
