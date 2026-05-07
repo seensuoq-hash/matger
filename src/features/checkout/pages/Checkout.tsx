@@ -20,6 +20,7 @@ const Checkout = () => {
   const navigate = useNavigate();
   const { items, subtotal, coupon, discount, clearCart } = useCart();
   const { format, currency, setCurrencyCode } = useCurrency();
+  const { user } = useAuth();
   const [selectedAddress, setSelectedAddress] = useState("1");
   const [selectedPayment, setSelectedPayment] = useState("cod");
   const [selectedExchange, setSelectedExchange] = useState<string | null>(null);
@@ -31,6 +32,7 @@ const Checkout = () => {
   const [step, setStep] = useState(0);
   const [copied, setCopied] = useState<string | null>(null);
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedAddr = addresses.find((a) => a.id === selectedAddress);
   const zone = deliveryZones.find((z) => z.city === selectedAddr?.city);
@@ -58,9 +60,48 @@ const Checkout = () => {
     }
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step === 1 && selectedPayment === "transfer" && !selectedExchange) { toast.error("يرجى اختيار الصرافة"); return; }
-    if (step < 2) { setStep(step + 1); } else { clearCart(); navigate("/order-confirmation"); }
+    if (step < 2) { setStep(step + 1); return; }
+    // Submit order to DB
+    setSubmitting(true);
+    try {
+      const orderNumber = `ORD-${Date.now().toString().slice(-6)}`;
+      const payMethod = selectedPayment === "cod" ? "كاش" : transferType === "name" ? "تحويل صرافة" : "حساب صرافة";
+      const exchangeName = selectedExchange ? yemenExchanges.find(e => e.id === selectedExchange)?.name : null;
+      const { data: order, error } = await supabase.from("orders").insert({
+        order_number: orderNumber,
+        user_id: user?.id || null,
+        customer_name: selectedAddr?.name || "عميل",
+        phone: selectedAddr?.phone || "",
+        city: selectedAddr?.city || "",
+        address: selectedAddr?.detail || "",
+        subtotal, discount_amount: discountAmount, delivery_fee: deliveryFee, total,
+        payment_method: payMethod,
+        exchange_name: exchangeName,
+        notes: notes || null,
+      }).select().single();
+      if (error) throw error;
+      // Insert order items
+      if (order) {
+        const orderItems = items.map(i => ({
+          order_id: order.id,
+          product_id: i.product.id,
+          product_name: i.product.name,
+          sku: i.product.sku,
+          qty: i.qty,
+          price: i.product.price,
+        }));
+        await supabase.from("order_items").insert(orderItems);
+        await supabase.from("order_timeline").insert({ order_id: order.id, status: "جديد", note: "تم استلام الطلب" });
+      }
+      clearCart();
+      navigate("/order-confirmation");
+    } catch (err) {
+      toast.error("حدث خطأ أثناء إرسال الطلب");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
