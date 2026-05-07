@@ -12,17 +12,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
-import { Package, AlertTriangle, TrendingDown, TrendingUp, Search, ArrowUpDown, Eye, PackagePlus, PackageMinus, History, Bell } from "lucide-react";
+import { Package, AlertTriangle, TrendingDown, TrendingUp, Search, ArrowUpDown, Eye, PackagePlus, PackageMinus, Bell, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useProducts, useUpdateMutation, logActivity } from "@/hooks/useSupabaseQuery";
 
 type StockStatus = "متوفر" | "مخزون منخفض" | "نفد المخزون";
-interface InventoryItem {
-  id: string; name: string; sku: string; category: string;
-  currentStock: number; minStock: number; maxStock: number;
-  status: StockStatus; lastRestocked: string; avgMonthlySales: number;
-  daysUntilOut: number | null; warehouse: string;
-}
-interface StockMovement { date: string; type: "إضافة" | "خصم" | "تعديل"; quantity: number; note: string; }
 
 const getStatus = (current: number, min: number): StockStatus => {
   if (current === 0) return "نفد المخزون";
@@ -30,44 +24,33 @@ const getStatus = (current: number, min: number): StockStatus => {
   return "متوفر";
 };
 
-const initialItems: InventoryItem[] = [
-  { id: "1", name: "بواجي NGK إيريديوم", sku: "NGK-IR-5", category: "محرك", currentStock: 156, minStock: 20, maxStock: 300, status: "متوفر", lastRestocked: "2026-03-28", avgMonthlySales: 89, daysUntilOut: 52, warehouse: "المستودع الرئيسي" },
-  { id: "2", name: "تيل فرامل سيراميك", sku: "BRK-CER-01", category: "فرامل", currentStock: 8, minStock: 15, maxStock: 100, status: "مخزون منخفض", lastRestocked: "2026-03-15", avgMonthlySales: 54, daysUntilOut: 4, warehouse: "المستودع الرئيسي" },
-  { id: "3", name: "فلتر هواء تويوتا كامري", sku: "FLT-AIR-TC", category: "فلاتر", currentStock: 0, minStock: 10, maxStock: 80, status: "نفد المخزون", lastRestocked: "2026-03-01", avgMonthlySales: 67, daysUntilOut: null, warehouse: "المستودع الرئيسي" },
-  { id: "4", name: "مساعدات KYB أمامية", sku: "KYB-F-001", category: "تعليق", currentStock: 34, minStock: 10, maxStock: 60, status: "متوفر", lastRestocked: "2026-03-20", avgMonthlySales: 42, daysUntilOut: 24, warehouse: "مستودع عدن" },
-  { id: "5", name: "فلتر زيت بوش", sku: "BSH-OIL-03", category: "فلاتر", currentStock: 12, minStock: 15, maxStock: 120, status: "مخزون منخفض", lastRestocked: "2026-03-22", avgMonthlySales: 87, daysUntilOut: 4, warehouse: "المستودع الرئيسي" },
-  { id: "6", name: "شمعات LED هيونداي", sku: "LED-HY-01", category: "إنارة", currentStock: 45, minStock: 10, maxStock: 80, status: "متوفر", lastRestocked: "2026-03-25", avgMonthlySales: 32, daysUntilOut: 42, warehouse: "المستودع الرئيسي" },
-  { id: "7", name: "سير مروحة تويوتا", sku: "BLT-FN-TC", category: "محرك", currentStock: 0, minStock: 8, maxStock: 50, status: "نفد المخزون", lastRestocked: "2026-02-28", avgMonthlySales: 15, daysUntilOut: null, warehouse: "مستودع عدن" },
-  { id: "8", name: "هوبات فرامل خلفية", sku: "BRK-DSC-R", category: "فرامل", currentStock: 22, minStock: 10, maxStock: 60, status: "متوفر", lastRestocked: "2026-03-18", avgMonthlySales: 18, daysUntilOut: 36, warehouse: "المستودع الرئيسي" },
-];
-
 const statusConfig: Record<StockStatus, string> = {
   "متوفر": "bg-primary/10 text-primary",
   "مخزون منخفض": "bg-warning/10 text-warning",
   "نفد المخزون": "bg-destructive/10 text-destructive",
 };
 
-const movementTypeStyle: Record<string, string> = {
-  "إضافة": "bg-primary/10 text-primary",
-  "خصم": "bg-destructive/10 text-destructive",
-  "تعديل": "bg-accent text-accent-foreground",
-};
-
 const AdminInventory = () => {
-  const [items, setItems] = useState<InventoryItem[]>(initialItems);
+  const { data: products, isLoading } = useProducts();
+  const updateProduct = useUpdateMutation("products", { successMessage: "تم تحديث المخزون" });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("الكل");
-  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
-  const [adjustDialog, setAdjustDialog] = useState<InventoryItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [adjustDialog, setAdjustDialog] = useState<any>(null);
   const [adjustType, setAdjustType] = useState<"إضافة" | "خصم">("إضافة");
   const [adjustQty, setAdjustQty] = useState("");
   const [adjustNote, setAdjustNote] = useState("");
-  const [movements, setMovements] = useState<Record<string, StockMovement[]>>({
-    "1": [
-      { date: "2026-04-01 14:30", type: "خصم", quantity: 5, note: "طلب ORD-1024" },
-      { date: "2026-03-28 09:00", type: "إضافة", quantity: 100, note: "استلام شحنة جديدة" },
-    ],
-  });
+
+  const items = (products || []).map(p => ({
+    id: p.id,
+    name: p.name,
+    sku: p.sku,
+    category: p.category,
+    currentStock: p.stock_qty,
+    minStock: p.min_stock,
+    maxStock: p.min_stock * 10,
+    status: getStatus(p.stock_qty, p.min_stock),
+  }));
 
   const debouncedSearch = useDebounce(search, 300);
   const filtered = items.filter((item) => {
@@ -80,19 +63,18 @@ const AdminInventory = () => {
   const lowStock = items.filter(i => i.status === "مخزون منخفض").length;
   const totalValue = items.reduce((a, i) => a + i.currentStock, 0);
 
-  const handleAdjust = () => {
+  const handleAdjust = async () => {
     if (!adjustDialog || !adjustQty || parseInt(adjustQty) <= 0) { toast.error("أدخل كمية صحيحة"); return; }
     const qty = parseInt(adjustQty);
-    const now = new Date().toISOString().replace("T", " ").slice(0, 16);
-    setItems(prev => prev.map(item => {
-      if (item.id !== adjustDialog.id) return item;
-      const newStock = adjustType === "إضافة" ? item.currentStock + qty : Math.max(0, item.currentStock - qty);
-      return { ...item, currentStock: newStock, status: getStatus(newStock, item.minStock), daysUntilOut: newStock > 0 && item.avgMonthlySales > 0 ? Math.round((newStock / item.avgMonthlySales) * 30) : null, lastRestocked: adjustType === "إضافة" ? now.split(" ")[0] : item.lastRestocked };
-    }));
-    setMovements(prev => ({ ...prev, [adjustDialog.id]: [{ date: now, type: adjustType, quantity: qty, note: adjustNote || `${adjustType} مخزون يدوي` }, ...(prev[adjustDialog.id] || [])] }));
-    toast.success(`تم ${adjustType} ${qty} وحدة من "${adjustDialog.name}"`);
+    const newStock = adjustType === "إضافة" ? adjustDialog.currentStock + qty : Math.max(0, adjustDialog.currentStock - qty);
+    updateProduct.mutate({ id: adjustDialog.id, stock_qty: newStock, in_stock: newStock > 0 });
+    await logActivity(`${adjustType} مخزون`, "المنتجات", `${adjustType} ${qty} وحدة من "${adjustDialog.name}"`);
     setAdjustDialog(null); setAdjustQty(""); setAdjustNote("");
   };
+
+  if (isLoading) {
+    return <AdminLayout><div className="flex items-center justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div></AdminLayout>;
+  }
 
   return (
     <AdminLayout>
@@ -111,7 +93,6 @@ const AdminInventory = () => {
                 {outOfStock > 0 && `${outOfStock} نفد`}{outOfStock > 0 && lowStock > 0 && " • "}{lowStock > 0 && `${lowStock} منخفض`}
               </p>
             </div>
-            <Button size="sm" variant="outline" className="text-[10px] h-6 px-2 shrink-0 gap-1"><Bell className="h-3 w-3" /> طلب توريد</Button>
           </div>
         )}
 
@@ -134,20 +115,18 @@ const AdminInventory = () => {
                 <TableHeader><TableRow>
                   <TableHead className="text-right text-[11px]">المنتج</TableHead>
                   <TableHead className="text-right text-[11px]">المخزون</TableHead>
-                  <TableHead className="text-right hidden sm:table-cell text-[11px]">نفاد متوقع</TableHead>
-                  <TableHead className="text-right hidden md:table-cell text-[11px]">المستودع</TableHead>
+                  <TableHead className="text-right hidden sm:table-cell text-[11px]">الفئة</TableHead>
                   <TableHead className="text-right text-[11px]">الحالة</TableHead>
                   <TableHead className="text-right w-16 text-[11px]">إجراء</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
                   {pagination.paginatedItems.length === 0 ? (
-                    <TableRow><TableCell colSpan={6} className="p-0"><AdminEmptyState title="لا توجد منتجات مطابقة" description="جرب تغيير البحث أو الفلتر" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="p-0"><AdminEmptyState title="لا توجد منتجات مطابقة" description="جرب تغيير البحث أو الفلتر" /></TableCell></TableRow>
                   ) : pagination.paginatedItems.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell className="py-2"><p className="text-xs font-medium text-foreground truncate max-w-[140px]">{item.name}</p><p className="text-[10px] text-muted-foreground font-mono">{item.sku}</p></TableCell>
                       <TableCell className="py-2"><p className="text-xs font-bold text-foreground">{item.currentStock}<span className="text-[10px] text-muted-foreground font-normal">/{item.maxStock}</span></p><Progress value={Math.min((item.currentStock / item.maxStock) * 100, 100)} className="h-1 w-16" /></TableCell>
-                      <TableCell className="hidden sm:table-cell py-2">{item.daysUntilOut !== null ? <span className={`text-xs font-medium ${item.daysUntilOut <= 7 ? "text-destructive" : item.daysUntilOut <= 14 ? "text-warning" : "text-foreground"}`}>{item.daysUntilOut} يوم</span> : <span className="text-[10px] text-destructive font-medium">نفد</span>}</TableCell>
-                      <TableCell className="hidden md:table-cell py-2"><span className="text-[10px] text-muted-foreground">{item.warehouse}</span></TableCell>
+                      <TableCell className="hidden sm:table-cell py-2"><span className="text-[10px] text-muted-foreground">{item.category}</span></TableCell>
                       <TableCell className="py-2"><span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${statusConfig[item.status]}`}>{item.status}</span></TableCell>
                       <TableCell className="py-2"><div className="flex gap-0.5">
                         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setSelectedItem(item)}><Eye className="h-3 w-3" /></Button>
@@ -162,7 +141,6 @@ const AdminInventory = () => {
           <AdminTablePagination {...pagination} />
         </Card>
 
-        {/* Detail dialog */}
         <Dialog open={!!selectedItem} onOpenChange={() => setSelectedItem(null)}>
           <DialogContent className="max-w-sm max-h-[85vh] overflow-y-auto" dir="rtl">
             <DialogHeader><DialogTitle className="text-sm">تفاصيل المخزون</DialogTitle></DialogHeader>
@@ -174,26 +152,11 @@ const AdminInventory = () => {
                     <div key={d.l} className="p-2 rounded-lg bg-muted/50 text-center"><p className="text-[9px] text-muted-foreground">{d.l}</p><p className="text-xs font-bold text-foreground">{d.v}</p></div>
                   ))}
                 </div>
-                {(movements[selectedItem.id] || []).length > 0 && (
-                  <div>
-                    <p className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-1"><History className="h-3 w-3" /> سجل الحركة</p>
-                    <div className="space-y-1.5">
-                      {(movements[selectedItem.id] || []).map((m, i) => (
-                        <div key={i} className="flex items-center gap-2 p-1.5 rounded-lg bg-muted/30 text-[10px]">
-                          <span className={`h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-bold ${movementTypeStyle[m.type]}`}>{m.type === "إضافة" ? "+" : m.type === "خصم" ? "-" : "~"}</span>
-                          <div className="flex-1 min-w-0"><p className="text-foreground">{m.note}</p><p className="text-[9px] text-muted-foreground">{m.date}</p></div>
-                          <span className={`font-bold ${m.type === "إضافة" ? "text-primary" : "text-destructive"}`}>{m.type === "إضافة" ? "+" : ""}{m.quantity}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </DialogContent>
         </Dialog>
 
-        {/* Adjust stock dialog */}
         <Dialog open={!!adjustDialog} onOpenChange={() => setAdjustDialog(null)}>
           <DialogContent className="max-w-xs" dir="rtl">
             <DialogHeader><DialogTitle className="text-sm">تعديل الكمية</DialogTitle></DialogHeader>
@@ -206,7 +169,7 @@ const AdminInventory = () => {
                 </div>
                 <div className="space-y-1"><Label className="text-[11px]">الكمية</Label><Input type="number" placeholder="0" min="1" className="h-8 text-xs" value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} /></div>
                 <div className="space-y-1"><Label className="text-[11px]">ملاحظة</Label><Input placeholder="سبب التعديل..." className="h-8 text-xs" value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} /></div>
-                <Button className="w-full h-8 text-xs" onClick={handleAdjust}>تأكيد التعديل</Button>
+                <Button className="w-full h-8 text-xs" onClick={handleAdjust} disabled={updateProduct.isPending}>تأكيد التعديل</Button>
               </div>
             )}
           </DialogContent>

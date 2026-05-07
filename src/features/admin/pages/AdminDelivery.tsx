@@ -7,31 +7,47 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Truck, Edit, Save } from "lucide-react";
-import { deliveryZones as initialZones, currencies as initialCurrencies, yemenExchanges, storeAccounts } from "@/data/yemenData";
+import { Truck, Edit, Save, Loader2 } from "lucide-react";
+import { currencies as staticCurrencies, yemenExchanges, storeAccounts } from "@/data/yemenData";
 import { toast } from "sonner";
+import { useDeliveryZones, useUpdateMutation, logActivity } from "@/hooks/useSupabaseQuery";
 
 const AdminDelivery = () => {
-  const [zones, setZones] = useState(initialZones);
-  const [currencies, setCurrencies] = useState(initialCurrencies);
+  const { data: dbZones, isLoading } = useDeliveryZones();
+  const updateZone = useUpdateMutation("delivery_zones", { successMessage: "تم تحديث منطقة التوصيل" });
+  const [currencies, setCurrencies] = useState(staticCurrencies);
   const [editZone, setEditZone] = useState<string | null>(null);
   const [editRates, setEditRates] = useState(false);
   const [zoneForm, setZoneForm] = useState({ fee: "", freeAbove: "", estimatedDays: "" });
   const [rateValues, setRateValues] = useState<Record<string, string>>({});
 
+  const zones = dbZones || [];
+
   const openEditZone = (zoneId: string) => {
     const zone = zones.find(z => z.id === zoneId);
     if (!zone) return;
-    setZoneForm({ fee: zone.fee.toString(), freeAbove: zone.freeAbove.toString(), estimatedDays: zone.estimatedDays });
+    setZoneForm({ fee: String(zone.fee), freeAbove: String(zone.free_above || 500), estimatedDays: zone.estimated_days || "1-3" });
     setEditZone(zoneId);
   };
-  const handleSaveZone = () => {
+
+  const handleSaveZone = async () => {
     if (!editZone) return;
-    setZones(prev => prev.map(z => z.id === editZone ? { ...z, fee: parseFloat(zoneForm.fee) || z.fee, freeAbove: parseFloat(zoneForm.freeAbove) || z.freeAbove, estimatedDays: zoneForm.estimatedDays || z.estimatedDays } : z));
-    toast.success("تم تحديث منطقة التوصيل"); setEditZone(null);
+    updateZone.mutate({
+      id: editZone,
+      fee: parseFloat(zoneForm.fee) || 0,
+      free_above: parseFloat(zoneForm.freeAbove) || 500,
+      estimated_days: zoneForm.estimatedDays || "1-3",
+    });
+    await logActivity("تحديث التوصيل", "التوصيل", `تم تعديل منطقة التوصيل`);
+    setEditZone(null);
   };
+
   const startEditRates = () => { const v: Record<string, string> = {}; currencies.forEach(c => { v[c.code] = c.rate.toString(); }); setRateValues(v); setEditRates(true); };
   const handleSaveRates = () => { setCurrencies(prev => prev.map(c => ({ ...c, rate: parseFloat(rateValues[c.code]) || c.rate }))); toast.success("تم تحديث أسعار الصرف"); setEditRates(false); };
+
+  if (isLoading) {
+    return <AdminLayout><div className="flex items-center justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div></AdminLayout>;
+  }
 
   return (
     <AdminLayout>
@@ -64,10 +80,10 @@ const AdminDelivery = () => {
                     <TableBody>
                       {zones.map((zone) => (
                         <TableRow key={zone.id}>
-                          <TableCell className="py-2"><p className="text-xs font-medium text-foreground">{zone.city}</p><p className="text-[9px] text-muted-foreground">{zone.areas.length} مناطق</p></TableCell>
+                          <TableCell className="py-2"><p className="text-xs font-medium text-foreground">{zone.city}</p><p className="text-[9px] text-muted-foreground">{(zone.areas || []).length} مناطق</p></TableCell>
                           <TableCell className="text-xs font-semibold text-foreground py-2">{zone.fee} ر.س</TableCell>
-                          <TableCell className="hidden sm:table-cell text-[10px] text-muted-foreground py-2">{zone.freeAbove} ر.س</TableCell>
-                          <TableCell className="hidden md:table-cell py-2"><span className="text-[10px] text-muted-foreground">{zone.estimatedDays} أيام</span></TableCell>
+                          <TableCell className="hidden sm:table-cell text-[10px] text-muted-foreground py-2">{zone.free_above} ر.س</TableCell>
+                          <TableCell className="hidden md:table-cell py-2"><span className="text-[10px] text-muted-foreground">{zone.estimated_days} أيام</span></TableCell>
                           <TableCell className="py-2"><Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => openEditZone(zone.id)}><Edit className="h-3 w-3" /></Button></TableCell>
                         </TableRow>
                       ))}
@@ -85,7 +101,7 @@ const AdminDelivery = () => {
                     <div className="space-y-1"><Label className="text-[11px]">رسوم التوصيل (ر.س)</Label><Input type="number" className="h-8 text-xs" value={zoneForm.fee} onChange={(e) => setZoneForm(f => ({ ...f, fee: e.target.value }))} /></div>
                     <div className="space-y-1"><Label className="text-[11px]">مجاني فوق (ر.س)</Label><Input type="number" className="h-8 text-xs" value={zoneForm.freeAbove} onChange={(e) => setZoneForm(f => ({ ...f, freeAbove: e.target.value }))} /></div>
                     <div className="space-y-1"><Label className="text-[11px]">المدة المتوقعة</Label><Input className="h-8 text-xs" value={zoneForm.estimatedDays} onChange={(e) => setZoneForm(f => ({ ...f, estimatedDays: e.target.value }))} /></div>
-                    <Button className="w-full gap-1 h-8 text-xs" onClick={handleSaveZone}><Save className="h-3.5 w-3.5" /> حفظ</Button>
+                    <Button className="w-full gap-1 h-8 text-xs" onClick={handleSaveZone} disabled={updateZone.isPending}><Save className="h-3.5 w-3.5" /> حفظ</Button>
                   </div>
                 ); })()}
               </DialogContent>
@@ -133,7 +149,6 @@ const AdminDelivery = () => {
                           <div><p className="text-muted-foreground">الرقم</p><p className="font-mono font-medium text-foreground" dir="ltr">{account.accountNumber}</p></div>
                         </div>
                       )}
-                      <Button variant="outline" size="sm" className="w-full text-[10px] h-6 gap-1" onClick={() => toast.info("سيتم إضافة هذه الميزة مع ربط قاعدة البيانات")}><Edit className="h-3 w-3" /> تعديل</Button>
                     </div>
                   );
                 })}
