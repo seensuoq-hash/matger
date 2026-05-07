@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { ArrowRight, Heart, ShoppingCart, Star, Check, Minus, Plus, ChevronLeft } from "lucide-react";
+import { ArrowRight, Heart, ShoppingCart, Star, Check, Minus, Plus, ChevronLeft, Loader2 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
-import { products } from "@/data/products";
 import { useCart } from "@/contexts/CartContext";
 import { useCompare } from "@/contexts/CompareContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { useProducts } from "@/hooks/useSupabaseQuery";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ShareButton from "@/components/shared/ShareButton";
 import ProductSuggestions from "@/components/product/ProductSuggestions";
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const product = products.find((p) => p.id === id) || products[2];
+  const { data: dbProducts, isLoading } = useProducts();
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState<"details" | "compatibility" | "reviews">("details");
   const [isFavorite, setIsFavorite] = useState(false);
@@ -20,77 +22,94 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { addItem, totalItems } = useCart();
   const { addItem: addToCompare, isInCompare } = useCompare();
+  const { user } = useAuth();
+
+  const products = (dbProducts || []).map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    oldPrice: p.old_price ? Number(p.old_price) : undefined,
+    discount: p.discount || undefined,
+    image: p.image_url || "/placeholder.svg",
+    brand: p.brand,
+    sku: p.sku,
+    oem: p.oem || "",
+    category: p.category,
+    rating: Number(p.rating),
+    reviews: p.reviews_count,
+    inStock: p.in_stock,
+    compat: p.compat || [],
+  }));
+
+  const product = products.find((p) => p.id === id) || products[0];
+
+  if (isLoading) {
+    return <AppLayout><div className="flex items-center justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div></AppLayout>;
+  }
+
+  if (!product) {
+    return <AppLayout><div className="text-center py-20 text-muted-foreground">المنتج غير موجود</div></AppLayout>;
+  }
 
   const handleAddToCart = () => {
-    addItem(product, qty);
+    addItem(product as any, qty);
     toast.success(`تمت إضافة ${product.name} إلى السلة`);
   };
 
   const handleCompare = () => {
-    if (addToCompare(product)) {
+    if (addToCompare(product as any)) {
       toast.success("تمت الإضافة للمقارنة");
     } else {
       toast.error("يمكنك مقارنة 3 منتجات كحد أقصى");
     }
   };
 
-  const reviews = [
-    { name: "أحمد", rating: 5, text: "قطعة ممتازة وتركيب سهل، أنصح بها بشدة", time: "منذ أسبوع" },
-    { name: "محمد", rating: 4, text: "جودة عالية والتوصيل سريع من صنعاء", time: "منذ شهر" },
-    { name: "خالد", rating: 5, text: "مطابقة للأصلي تماماً، ممتاز", time: "منذ شهرين" },
-    { name: "عبدالله", rating: 4, text: "منتج جيد والسعر مناسب", time: "منذ 3 أشهر" },
-  ];
+  const handleToggleFavorite = async () => {
+    if (!user) { toast.error("يرجى تسجيل الدخول أولاً"); navigate("/auth"); return; }
+    if (isFavorite) {
+      await supabase.from("wishlist").delete().eq("user_id", user.id).eq("product_id", product.id);
+      setIsFavorite(false);
+      toast.success("تمت الإزالة من المفضلة");
+    } else {
+      await supabase.from("wishlist").insert({ user_id: user.id, product_id: product.id });
+      setIsFavorite(true);
+      toast.success("تمت الإضافة للمفضلة");
+    }
+  };
 
-  const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  const handleSubmitReview = async () => {
+    if (!user) { toast.error("يرجى تسجيل الدخول"); navigate("/auth"); return; }
+    if (userRating === 0) return;
+    await supabase.from("product_reviews").insert({ product_id: product.id, user_id: user.id, rating: userRating, comment: reviewText });
+    setUserRating(0); setReviewText("");
+    toast.success("تم إرسال التقييم");
+  };
 
   return (
     <AppLayout>
       <header className="flex items-center justify-between px-4 h-[var(--nav-height)] bg-card border-b border-border sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="p-1 active:scale-95 transition-transform">
-          <ArrowRight className="w-5 h-5" />
-        </button>
+        <button onClick={() => navigate(-1)} className="p-1 active:scale-95 transition-transform"><ArrowRight className="w-5 h-5" /></button>
         <p className="text-sm text-muted-foreground" dir="rtl">قطع غيار &gt; {product.category}</p>
         <div className="flex items-center gap-2">
-          <ShareButton
-            title={product.name}
-            text={`${product.name} - SAR ${product.price} | OEM: ${product.oem}`}
-          />
-          <button onClick={() => setIsFavorite(!isFavorite)} className="active:scale-95 transition-transform">
+          <ShareButton title={product.name} text={`${product.name} - SAR ${product.price} | OEM: ${product.oem}`} />
+          <button onClick={handleToggleFavorite} className="active:scale-95 transition-transform">
             <Heart className={`w-5 h-5 ${isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"}`} />
           </button>
           <button onClick={() => navigate("/cart")} className="relative active:scale-95 transition-transform">
             <ShoppingCart className="w-5 h-5 text-foreground" />
-            {totalItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-destructive text-primary-foreground text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">{totalItems}</span>
-            )}
+            {totalItems > 0 && <span className="absolute -top-1.5 -right-1.5 bg-destructive text-primary-foreground text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">{totalItems}</span>}
           </button>
         </div>
       </header>
 
-      <div className="bg-card">
-        <div className="aspect-[4/3] flex items-center justify-center p-6">
-          <img src={product.image} alt={product.name} className="max-h-full object-contain" />
-        </div>
-      </div>
-
-      <div className="mx-4 mt-3 bg-card rounded-xl p-3 flex items-center gap-2 shadow-sm" dir="rtl">
-        <span className="bg-success text-success-foreground text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-          <Check className="w-3 h-3" /> 95% تطابق
-        </span>
-        <span className="text-sm">متوافق مع <strong>توسان</strong> الخاصة بك</span>
-        <ChevronLeft className="w-4 h-4 text-muted-foreground mr-auto" />
-      </div>
+      <div className="bg-card"><div className="aspect-[4/3] flex items-center justify-center p-6"><img src={product.image} alt={product.name} className="max-h-full object-contain" /></div></div>
 
       <div className="px-4 pt-4 space-y-2" dir="rtl">
         <p className="text-xs text-muted-foreground">{product.compat.join(" | ")}</p>
         <h1 className="text-lg font-bold leading-tight">[OEM {product.oem}] {product.name}</h1>
         <p className="text-xs text-muted-foreground">{product.brand} | SKU: {product.sku}</p>
         <div className="flex items-center gap-1.5">
-          <div className="flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(product.rating) ? "fill-warning text-warning" : "text-muted"}`} />
-            ))}
-          </div>
+          <div className="flex">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(product.rating) ? "fill-warning text-warning" : "text-muted"}`} />)}</div>
           <span className="text-xs font-medium">{product.rating}</span>
           <span className="text-xs text-muted-foreground">({product.reviews} تقييم)</span>
         </div>
@@ -108,136 +127,36 @@ const ProductDetail = () => {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
-            product.inStock ? "text-success border border-success/30 bg-success/10" : "text-destructive border border-destructive/30 bg-destructive/10"
-          }`}>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${product.inStock ? "text-success border border-success/30 bg-success/10" : "text-destructive border border-destructive/30 bg-destructive/10"}`}>
             {product.inStock ? <><Check className="w-3 h-3" /> متوفر</> : "غير متوفر"}
           </span>
-          <button
-            onClick={handleCompare}
-            className={`text-xs font-medium px-2 py-0.5 rounded-full border transition-colors ${
-              isInCompare(product.id) ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border"
-            }`}
-          >
+          <button onClick={handleCompare} className={`text-xs font-medium px-2 py-0.5 rounded-full border transition-colors ${isInCompare(product.id) ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border"}`}>
             {isInCompare(product.id) ? "✓ في المقارنة" : "➕ قارن"}
           </button>
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="px-4 mt-5" dir="rtl">
         <div className="flex bg-muted rounded-xl p-1 gap-1">
-          {([
-            { key: "details", label: "التفاصيل" },
-            { key: "compatibility", label: "التوافق" },
-            { key: "reviews", label: `التقييمات (${product.reviews})` },
-          ] as const).map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex-1 text-xs font-semibold py-2 rounded-lg transition-all ${
-                activeTab === tab.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
+          {([{ key: "details", label: "التفاصيل" }, { key: "compatibility", label: "التوافق" }, { key: "reviews", label: `التقييمات (${product.reviews})` }] as const).map((tab) => (
+            <button key={tab.key} onClick={() => setActiveTab(tab.key)} className={`flex-1 text-xs font-semibold py-2 rounded-lg transition-all ${activeTab === tab.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground"}`}>{tab.label}</button>
           ))}
         </div>
-
         <div className="py-4 space-y-2.5">
-          {activeTab === "details" && (
-            <>
-              {["ذراع تحكم عالي الجودة", "مصنوع من مواد متينة", "مُجمّع مسبقاً وجاهز للتركيب", "ضمان سنة كاملة"].map((txt) => (
-                <div key={txt} className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-success shrink-0 mt-0.5" />
-                  <p className="text-sm text-foreground">{txt}</p>
-                </div>
-              ))}
-            </>
-          )}
+          {activeTab === "details" && ["ذراع تحكم عالي الجودة", "مصنوع من مواد متينة", "مُجمّع مسبقاً وجاهز للتركيب", "ضمان سنة كاملة"].map((txt) => (
+            <div key={txt} className="flex items-start gap-2"><Check className="w-4 h-4 text-success shrink-0 mt-0.5" /><p className="text-sm text-foreground">{txt}</p></div>
+          ))}
           {activeTab === "compatibility" && (
-            <div className="space-y-2">
-              {product.compat.map((c) => (
-                <div key={c} className="flex items-center gap-2 bg-card rounded-lg p-3 border border-border">
-                  <Check className="w-4 h-4 text-success" />
-                  <span className="text-sm">{c}</span>
-                </div>
-              ))}
-            </div>
+            <div className="space-y-2">{product.compat.map((c) => (<div key={c} className="flex items-center gap-2 bg-card rounded-lg p-3 border border-border"><Check className="w-4 h-4 text-success" /><span className="text-sm">{c}</span></div>))}</div>
           )}
           {activeTab === "reviews" && (
             <div className="space-y-3">
-              <div className="bg-card rounded-xl p-4 border border-border flex items-center gap-4">
-                <div className="text-center">
-                  <p className="text-3xl font-black text-primary">{avgRating.toFixed(1)}</p>
-                  <div className="flex gap-0.5 justify-center mt-1">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className={`w-3 h-3 ${s <= Math.round(avgRating) ? "fill-warning text-warning" : "text-muted"}`} />
-                    ))}
-                  </div>
-                  <p className="text-[10px] text-muted-foreground mt-1">{reviews.length} تقييم</p>
-                </div>
-                <div className="flex-1 space-y-1">
-                  {[5, 4, 3, 2, 1].map((star) => {
-                    const count = reviews.filter((r) => r.rating === star).length;
-                    const pct = (count / reviews.length) * 100;
-                    return (
-                      <div key={star} className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-muted-foreground w-3">{star}</span>
-                        <Star className="w-2.5 h-2.5 fill-warning text-warning" />
-                        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div className="h-full bg-warning rounded-full" style={{ width: `${pct}%` }} />
-                        </div>
-                        <span className="text-[10px] text-muted-foreground w-4">{count}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
               <div className="bg-card rounded-xl p-3 border border-border">
                 <p className="text-xs font-bold mb-2">أضف تقييمك</p>
-                <div className="flex gap-1 mb-2">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <button key={s} onClick={() => setUserRating(s)}>
-                      <Star className={`w-6 h-6 transition-transform active:scale-125 ${s <= userRating ? "fill-warning text-warning" : "text-muted"}`} />
-                    </button>
-                  ))}
-                </div>
-                <textarea
-                  value={reviewText}
-                  onChange={(e) => setReviewText(e.target.value)}
-                  className="w-full h-16 bg-secondary rounded-lg p-2 text-sm outline-none resize-none mb-2"
-                  placeholder="اكتب تقييمك..."
-                />
-                <button
-                  onClick={() => { setUserRating(0); setReviewText(""); toast.success("تم إرسال التقييم"); }}
-                  disabled={userRating === 0}
-                  className="bg-primary text-primary-foreground text-xs font-bold px-4 py-2 rounded-lg active:scale-95 disabled:opacity-50"
-                >
-                  إرسال التقييم
-                </button>
+                <div className="flex gap-1 mb-2">{[1, 2, 3, 4, 5].map((s) => (<button key={s} onClick={() => setUserRating(s)}><Star className={`w-6 h-6 transition-transform active:scale-125 ${s <= userRating ? "fill-warning text-warning" : "text-muted"}`} /></button>))}</div>
+                <textarea value={reviewText} onChange={(e) => setReviewText(e.target.value)} className="w-full h-16 bg-secondary rounded-lg p-2 text-sm outline-none resize-none mb-2" placeholder="اكتب تقييمك..." />
+                <button onClick={handleSubmitReview} disabled={userRating === 0} className="bg-primary text-primary-foreground text-xs font-bold px-4 py-2 rounded-lg active:scale-95 disabled:opacity-50">إرسال التقييم</button>
               </div>
-
-              {reviews.map((r, i) => (
-                <div key={i} className="bg-card rounded-xl p-3 shadow-sm">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
-                        <span className="text-xs font-bold text-primary">{r.name[0]}</span>
-                      </div>
-                      <span className="text-sm font-bold">{r.name}</span>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">{r.time}</span>
-                  </div>
-                  <div className="flex gap-0.5 mb-1 mr-9">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className={`w-3 h-3 ${s <= r.rating ? "fill-warning text-warning" : "text-muted"}`} />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground mr-9">{r.text}</p>
-                </div>
-              ))}
             </div>
           )}
         </div>
