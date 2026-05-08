@@ -1,8 +1,10 @@
 import { useState, useMemo } from "react";
-import { ArrowRight, Search as SearchIcon, SlidersHorizontal, X, Star, Heart, Grid3X3, List } from "lucide-react";
+import { ArrowRight, Search as SearchIcon, SlidersHorizontal, X, Star, Heart, Grid3X3, List, Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
-import { products, categories } from "@/data/products";
+import { useProducts, useCategories } from "@/hooks/useSupabaseQuery";
+import { mapDbProduct } from "@/lib/productMapper";
+import AdminEmptyState from "@/features/admin/components/AdminEmptyState";
 
 const priceRanges = [
   { label: "أقل من 50", min: 0, max: 50 },
@@ -25,6 +27,11 @@ const Search = () => {
   const initialQuery = searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "";
 
+  const { data: dbProducts, isLoading } = useProducts();
+  const { data: dbCategories } = useCategories();
+  const products = useMemo(() => (dbProducts || []).map(mapDbProduct), [dbProducts]);
+  const categories = (dbCategories || []).filter((c: any) => !c.parent_id && c.active);
+
   const [query, setQuery] = useState(initialQuery);
   const [showFilters, setShowFilters] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
@@ -38,7 +45,7 @@ const Search = () => {
     if (query) {
       const q = query.toLowerCase();
       result = result.filter(
-        (p) => p.name.includes(q) || p.oem.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)
+        (p) => p.name.toLowerCase().includes(q) || p.oem.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)
       );
     }
     if (selectedCategory) result = result.filter((p) => p.category === selectedCategory);
@@ -53,7 +60,7 @@ const Search = () => {
       case "rating": result.sort((a, b) => b.rating - a.rating); break;
     }
     return result;
-  }, [query, selectedCategory, selectedPrice, sortBy, inStockOnly]);
+  }, [products, query, selectedCategory, selectedPrice, sortBy, inStockOnly]);
 
   const activeFilters = [selectedCategory, selectedPrice !== null, inStockOnly].filter(Boolean).length;
 
@@ -90,7 +97,7 @@ const Search = () => {
             <p className="text-xs font-bold text-muted-foreground mb-2">القسم</p>
             <div className="flex flex-wrap gap-1.5">
               <button onClick={() => setSelectedCategory("")} className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition-all ${!selectedCategory ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>الكل</button>
-              {categories.map((cat) => (
+              {categories.map((cat: any) => (
                 <button key={cat.id} onClick={() => setSelectedCategory(cat.name)} className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition-all ${selectedCategory === cat.name ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{cat.name}</button>
               ))}
             </div>
@@ -119,12 +126,10 @@ const Search = () => {
         <span className="text-xs text-muted-foreground">{filtered.length} نتيجة</span>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 px-6 text-center" dir="rtl">
-          <SearchIcon className="w-12 h-12 text-muted-foreground/30 mb-3" />
-          <h3 className="text-base font-bold mb-1">لا توجد نتائج</h3>
-          <p className="text-sm text-muted-foreground">جرب كلمات بحث مختلفة أو غيّر الفلاتر</p>
-        </div>
+      {isLoading ? (
+        <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+      ) : filtered.length === 0 ? (
+        <AdminEmptyState title="لا توجد نتائج" description="جرب كلمات بحث مختلفة أو غيّر الفلاتر" />
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-2 gap-2.5 px-4 pb-4" dir="rtl">
           {filtered.map((item, i) => (

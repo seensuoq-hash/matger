@@ -7,18 +7,18 @@ import ProductSuggestions from "@/components/product/ProductSuggestions";
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { items, removeItem, updateQty, totalItems, subtotal, coupon, discount, applyCoupon, removeCoupon } = useCart();
+  const { items, removeItem, updateQty, totalItems, subtotal, coupon, discount, discountAmount, applyCoupon, removeCoupon } = useCart();
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState(false);
 
   const shipping = subtotal > 500 ? 0 : 25;
-  const discountAmount = subtotal * (discount / 100);
   const afterDiscount = subtotal - discountAmount;
   const vat = afterDiscount * 0.15;
   const total = afterDiscount + shipping + vat;
 
-  const handleApplyCoupon = () => {
-    if (applyCoupon(couponInput)) { setCouponError(false); setCouponInput(""); } else { setCouponError(true); }
+  const handleApplyCoupon = async () => {
+    const ok = await applyCoupon(couponInput);
+    if (ok) { setCouponError(false); setCouponInput(""); } else { setCouponError(true); }
   };
 
   return (
@@ -66,7 +66,7 @@ const Cart = () => {
           <div className="px-4 py-2" dir="rtl">
             {coupon ? (
               <div className="bg-success/10 border border-success/20 rounded-xl px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2"><Tag className="w-4 h-4 text-success" /><span className="text-sm font-bold text-success">كوبون {coupon} — خصم {discount}%</span></div>
+                <div className="flex items-center gap-2"><Tag className="w-4 h-4 text-success" /><span className="text-sm font-bold text-success">كوبون {coupon} — خصم {discount > 0 ? `${discount}%` : `SAR ${discountAmount.toFixed(2)}`}</span></div>
                 <button onClick={removeCoupon} className="w-6 h-6 flex items-center justify-center"><X className="w-4 h-4 text-muted-foreground" /></button>
               </div>
             ) : (
@@ -81,7 +81,7 @@ const Cart = () => {
           <div className="px-4 py-4 animate-fade-in-up" dir="rtl">
             <div className="bg-card rounded-xl p-4 shadow-sm space-y-2.5">
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">المجموع الفرعي</span><span className="font-semibold">SAR {subtotal.toFixed(2)}</span></div>
-              {discount > 0 && (<div className="flex justify-between text-sm"><span className="text-success">الخصم ({discount}%)</span><span className="font-semibold text-success">- SAR {discountAmount.toFixed(2)}</span></div>)}
+              {discountAmount > 0 && (<div className="flex justify-between text-sm"><span className="text-success">الخصم{discount > 0 ? ` (${discount}%)` : ""}</span><span className="font-semibold text-success">- SAR {discountAmount.toFixed(2)}</span></div>)}
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">الشحن</span><span className="font-semibold">{shipping === 0 ? "مجاني 🎉" : `SAR ${shipping.toFixed(2)}`}</span></div>
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">ضريبة القيمة المضافة (15%)</span><span className="font-semibold">SAR {vat.toFixed(2)}</span></div>
               <div className="border-t border-border pt-2.5 flex justify-between"><span className="text-base font-bold">الإجمالي</span><span className="text-lg font-black text-primary">SAR {total.toFixed(2)}</span></div>

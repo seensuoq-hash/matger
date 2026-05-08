@@ -1,13 +1,12 @@
-import { useState, useEffect } from "react";
-import { ArrowRight, Star, Clock, Flame, Percent } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { ArrowRight, Star, Clock, Flame, Percent, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
-import { products } from "@/data/products";
+import { useProducts, useCoupons } from "@/hooks/useSupabaseQuery";
+import { mapDbProduct } from "@/lib/productMapper";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
-
-const flashDeals = products.filter((p) => p.discount && p.discount >= 20).slice(0, 4);
-const weeklyDeals = products.filter((p) => p.discount).slice(0, 6);
+import AdminEmptyState from "@/features/admin/components/AdminEmptyState";
 
 const useCountdown = (hours: number) => {
   const [timeLeft, setTimeLeft] = useState(hours * 3600);
@@ -32,6 +31,13 @@ const Deals = () => {
   const navigate = useNavigate();
   const { addItem } = useCart();
   const countdown = useCountdown(6);
+  const { data: dbProducts, isLoading } = useProducts();
+  const { data: dbCoupons } = useCoupons();
+
+  const products = useMemo(() => (dbProducts || []).map(mapDbProduct), [dbProducts]);
+  const flashDeals = products.filter((p) => p.discount && p.discount >= 20).slice(0, 4);
+  const weeklyDeals = products.filter((p) => p.discount).slice(0, 6);
+  const featuredCoupon = (dbCoupons || []).find((c: any) => c.active);
 
   return (
     <AppLayout>
@@ -41,7 +47,13 @@ const Deals = () => {
         <div className="w-5" />
       </header>
 
+      {isLoading ? (
+        <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+      ) : products.length === 0 ? (
+        <AdminEmptyState title="لا توجد عروض حالياً" description="ترقب أحدث التخفيضات قريباً" />
+      ) : (
       <div className="px-4 py-4 space-y-5" dir="rtl">
+        {flashDeals.length > 0 && (
         <section className="animate-fade-in-up stagger-1">
           <div className="bg-gradient-to-l from-destructive/10 to-warning/10 rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
@@ -75,18 +87,22 @@ const Deals = () => {
             </div>
           </div>
         </section>
+        )}
 
+        {featuredCoupon && (
         <section className="animate-fade-in-up stagger-2">
           <div className="bg-gradient-to-l from-primary/15 to-primary/5 rounded-xl p-4 flex items-center gap-3">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0"><Percent className="w-6 h-6 text-primary" /></div>
             <div className="flex-1">
-              <p className="text-sm font-bold mb-0.5">استخدم كوبون YEMEN25</p>
-              <p className="text-xs text-muted-foreground">واحصل على خصم 25% على طلبك القادم</p>
+              <p className="text-sm font-bold mb-0.5">استخدم كوبون {featuredCoupon.code}</p>
+              <p className="text-xs text-muted-foreground">{featuredCoupon.description || `احصل على خصم ${featuredCoupon.discount_value}${featuredCoupon.discount_type === "percentage" ? "%" : " SAR"}`}</p>
             </div>
-            <button onClick={() => { navigator.clipboard.writeText("YEMEN25"); toast.success("تم نسخ الكوبون"); }} className="bg-primary text-primary-foreground text-[11px] font-bold px-3 py-2 rounded-lg active:scale-95 transition-transform shrink-0">نسخ</button>
+            <button onClick={() => { navigator.clipboard.writeText(featuredCoupon.code); toast.success("تم نسخ الكوبون"); }} className="bg-primary text-primary-foreground text-[11px] font-bold px-3 py-2 rounded-lg active:scale-95 transition-transform shrink-0">نسخ</button>
           </div>
         </section>
+        )}
 
+        {weeklyDeals.length > 0 && (
         <section className="animate-fade-in-up stagger-3">
           <h2 className="text-base font-bold mb-3 flex items-center gap-1.5"><Percent className="w-4 h-4 text-primary" /> عروض الأسبوع</h2>
           <div className="grid grid-cols-2 gap-2.5">
@@ -106,14 +122,9 @@ const Deals = () => {
             ))}
           </div>
         </section>
-
-        <section className="animate-fade-in-up stagger-4">
-          <div className="bg-success/10 border border-success/20 rounded-xl p-4 text-center">
-            <p className="text-sm font-bold text-success mb-1">🚛 شحن مجاني</p>
-            <p className="text-xs text-muted-foreground">على جميع الطلبات بقيمة 500 ريال وأكثر</p>
-          </div>
-        </section>
+        )}
       </div>
+      )}
     </AppLayout>
   );
 };

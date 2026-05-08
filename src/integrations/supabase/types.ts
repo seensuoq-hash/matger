@@ -484,6 +484,60 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_requests: {
+        Row: {
+          admin_response: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          oem: string | null
+          part_name: string
+          photo_url: string | null
+          qty: number
+          quoted_price: number | null
+          status: string
+          updated_at: string
+          user_id: string | null
+          vehicle_make: string
+          vehicle_model: string
+          vehicle_year: string
+        }
+        Insert: {
+          admin_response?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          oem?: string | null
+          part_name: string
+          photo_url?: string | null
+          qty?: number
+          quoted_price?: number | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          vehicle_make?: string
+          vehicle_model?: string
+          vehicle_year?: string
+        }
+        Update: {
+          admin_response?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          oem?: string | null
+          part_name?: string
+          photo_url?: string | null
+          qty?: number
+          quoted_price?: number | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          vehicle_make?: string
+          vehicle_model?: string
+          vehicle_year?: string
+        }
+        Relationships: []
+      }
       returns: {
         Row: {
           created_at: string
