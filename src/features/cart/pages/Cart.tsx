@@ -7,18 +7,18 @@ import ProductSuggestions from "@/components/product/ProductSuggestions";
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { items, removeItem, updateQty, totalItems, subtotal, coupon, discount, applyCoupon, removeCoupon } = useCart();
+  const { items, removeItem, updateQty, totalItems, subtotal, coupon, discount, discountAmount, applyCoupon, removeCoupon } = useCart();
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState(false);
 
   const shipping = subtotal > 500 ? 0 : 25;
-  const discountAmount = subtotal * (discount / 100);
   const afterDiscount = subtotal - discountAmount;
   const vat = afterDiscount * 0.15;
   const total = afterDiscount + shipping + vat;
 
-  const handleApplyCoupon = () => {
-    if (applyCoupon(couponInput)) { setCouponError(false); setCouponInput(""); } else { setCouponError(true); }
+  const handleApplyCoupon = async () => {
+    const ok = await applyCoupon(couponInput);
+    if (ok) { setCouponError(false); setCouponInput(""); } else { setCouponError(true); }
   };
 
   return (
