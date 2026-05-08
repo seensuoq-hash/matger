@@ -66,7 +66,7 @@ const Cart = () => {
           <div className="px-4 py-2" dir="rtl">
             {coupon ? (
               <div className="bg-success/10 border border-success/20 rounded-xl px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2"><Tag className="w-4 h-4 text-success" /><span className="text-sm font-bold text-success">كوبون {coupon} — خصم {discount}%</span></div>
+                <div className="flex items-center gap-2"><Tag className="w-4 h-4 text-success" /><span className="text-sm font-bold text-success">كوبون {coupon} — خصم {discount > 0 ? `${discount}%` : `SAR ${discountAmount.toFixed(2)}`}</span></div>
                 <button onClick={removeCoupon} className="w-6 h-6 flex items-center justify-center"><X className="w-4 h-4 text-muted-foreground" /></button>
               </div>
             ) : (
