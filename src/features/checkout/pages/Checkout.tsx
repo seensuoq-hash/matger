@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowRight, MapPin, CreditCard, Truck, Check, ChevronLeft, Banknote, Building2, Smartphone, Copy, Upload, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,13 +8,9 @@ import { useCart } from "@/contexts/CartContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import CheckoutProgress from "@/components/checkout/CheckoutProgress";
 import ProductSuggestions from "@/components/product/ProductSuggestions";
-import { yemenExchanges, storeAccounts, deliveryZones, currencies } from "@/data/yemenData";
+import { yemenExchanges, storeAccounts, currencies } from "@/data/yemenData";
+import { useDeliveryZones } from "@/hooks/useSupabaseQuery";
 import { toast } from "sonner";
-
-const addresses = [
-  { id: "1", name: "المنزل", city: "صنعاء", detail: "شارع الستين، بجوار مسجد الصالح", phone: "771234567", isDefault: true },
-  { id: "2", name: "العمل", city: "صنعاء", detail: "شارع حدة، برج التجارة", phone: "771234568", isDefault: false },
-];
 
 const Checkout = () => {
   const navigate = useNavigate();
