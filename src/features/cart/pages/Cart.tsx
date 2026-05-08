@@ -81,7 +81,7 @@ const Cart = () => {
           <div className="px-4 py-4 animate-fade-in-up" dir="rtl">
             <div className="bg-card rounded-xl p-4 shadow-sm space-y-2.5">
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">المجموع الفرعي</span><span className="font-semibold">SAR {subtotal.toFixed(2)}</span></div>
-              {discount > 0 && (<div className="flex justify-between text-sm"><span className="text-success">الخصم ({discount}%)</span><span className="font-semibold text-success">- SAR {discountAmount.toFixed(2)}</span></div>)}
+              {discountAmount > 0 && (<div className="flex justify-between text-sm"><span className="text-success">الخصم{discount > 0 ? ` (${discount}%)` : ""}</span><span className="font-semibold text-success">- SAR {discountAmount.toFixed(2)}</span></div>)}
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">الشحن</span><span className="font-semibold">{shipping === 0 ? "مجاني 🎉" : `SAR ${shipping.toFixed(2)}`}</span></div>
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">ضريبة القيمة المضافة (15%)</span><span className="font-semibold">SAR {vat.toFixed(2)}</span></div>
               <div className="border-t border-border pt-2.5 flex justify-between"><span className="text-base font-bold">الإجمالي</span><span className="text-lg font-black text-primary">SAR {total.toFixed(2)}</span></div>
