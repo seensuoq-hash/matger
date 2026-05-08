@@ -1,9 +1,16 @@
 import { createContext, useContext, useState, ReactNode, useCallback } from "react";
 import { Product } from "@/data/products";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface CartItem {
   product: Product;
   qty: number;
+}
+
+interface AppliedCoupon {
+  code: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
 }
 
 interface CartContextType {
@@ -15,33 +22,24 @@ interface CartContextType {
   totalItems: number;
   subtotal: number;
   coupon: string | null;
+  /** Effective percentage for legacy display. Fixed-amount coupons return 0 here; use discountAmount instead. */
   discount: number;
-  applyCoupon: (code: string) => boolean;
+  /** Computed monetary discount applied to subtotal. */
+  discountAmount: number;
+  applyCoupon: (code: string) => Promise<boolean>;
   removeCoupon: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const VALID_COUPONS: Record<string, number> = {
-  "WELCOME10": 10,
-  "SAVE20": 20,
-  "PARTS15": 15,
-  "YEMEN25": 25,
-};
-
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [coupon, setCoupon] = useState<string | null>(null);
-  const [discount, setDiscount] = useState(0);
+  const [applied, setApplied] = useState<AppliedCoupon | null>(null);
 
   const addItem = useCallback((product: Product, qty = 1) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.product.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.product.id === product.id ? { ...i, qty: i.qty + qty } : i
-        );
-      }
+      if (existing) return prev.map((i) => i.product.id === product.id ? { ...i, qty: i.qty + qty } : i);
       return [...prev, { product, qty }];
     });
   }, []);
@@ -52,38 +50,53 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const updateQty = useCallback((productId: string, qty: number) => {
     if (qty < 1) return;
-    setItems((prev) =>
-      prev.map((i) => (i.product.id === productId ? { ...i, qty } : i))
-    );
+    setItems((prev) => prev.map((i) => (i.product.id === productId ? { ...i, qty } : i)));
   }, []);
 
-  const clearCart = useCallback(() => {
-    setItems([]);
-    setCoupon(null);
-    setDiscount(0);
-  }, []);
+  const clearCart = useCallback(() => { setItems([]); setApplied(null); }, []);
 
-  const applyCoupon = useCallback((code: string): boolean => {
+  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.qty, 0);
+
+  const applyCoupon = useCallback(async (code: string): Promise<boolean> => {
     const upper = code.toUpperCase().trim();
-    if (VALID_COUPONS[upper]) {
-      setCoupon(upper);
-      setDiscount(VALID_COUPONS[upper]);
-      return true;
-    }
-    return false;
-  }, []);
+    if (!upper) return false;
+    const { data, error } = await supabase
+      .from("coupons")
+      .select("*")
+      .eq("code", upper)
+      .eq("active", true)
+      .maybeSingle();
+    if (error || !data) return false;
+    if (data.expires_at && new Date(data.expires_at) < new Date()) return false;
+    if (data.max_uses && data.used_count >= data.max_uses) return false;
+    if (data.min_order && subtotal < Number(data.min_order)) return false;
+    setApplied({
+      code: data.code,
+      discountType: (data.discount_type as "percentage" | "fixed") || "percentage",
+      discountValue: Number(data.discount_value),
+    });
+    return true;
+  }, [subtotal]);
 
-  const removeCoupon = useCallback(() => {
-    setCoupon(null);
-    setDiscount(0);
-  }, []);
+  const removeCoupon = useCallback(() => setApplied(null), []);
 
   const totalItems = items.reduce((sum, i) => sum + i.qty, 0);
-  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.qty, 0);
+  const discountAmount = applied
+    ? applied.discountType === "percentage"
+      ? subtotal * (applied.discountValue / 100)
+      : Math.min(applied.discountValue, subtotal)
+    : 0;
+  const discount = applied?.discountType === "percentage" ? applied.discountValue : 0;
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, updateQty, clearCart, totalItems, subtotal, coupon, discount, applyCoupon, removeCoupon }}
+      value={{
+        items, addItem, removeItem, updateQty, clearCart,
+        totalItems, subtotal,
+        coupon: applied?.code ?? null,
+        discount, discountAmount,
+        applyCoupon, removeCoupon,
+      }}
     >
       {children}
     </CartContext.Provider>
