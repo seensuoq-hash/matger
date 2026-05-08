@@ -1,16 +1,25 @@
 import { useState } from "react";
-import { ArrowRight, Upload, Camera, Check, AlertTriangle, Package } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight, Camera, Check, AlertTriangle, Package, Loader2 } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { returnReasons } from "@/data/yemenData";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+interface OrderContext { orderId?: string; orderNumber?: string; productName?: string; deliveredAt?: string; }
 
 const ReturnRequest = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+  const orderCtx = (location.state || {}) as OrderContext;
+  const [productName, setProductName] = useState(orderCtx.productName || "");
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
   const [details, setDetails] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -23,13 +32,28 @@ const ReturnRequest = () => {
     });
   };
 
-  const handleSubmit = () => {
-    if (!selectedReason) {
-      toast.error("يرجى اختيار سبب الإرجاع");
-      return;
+  const handleSubmit = async () => {
+    if (!selectedReason) { toast.error("يرجى اختيار سبب الإرجاع"); return; }
+    if (!productName.trim()) { toast.error("يرجى إدخال اسم المنتج"); return; }
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("returns").insert({
+        user_id: user?.id || null,
+        order_id: orderCtx.orderId || null,
+        return_number: `RET-${Date.now().toString().slice(-6)}`,
+        product_name: productName.trim(),
+        reason: selectedReason,
+        notes: details || null,
+        photo_urls: images,
+      });
+      if (error) throw error;
+      toast.success("تم إرسال طلب الإرجاع بنجاح! سيتم مراجعته خلال 48 ساعة");
+      navigate("/orders");
+    } catch (err: any) {
+      toast.error(err.message || "تعذر إرسال طلب الإرجاع");
+    } finally {
+      setSaving(false);
     }
-    toast.success("تم إرسال طلب الإرجاع بنجاح! سيتم مراجعته خلال 48 ساعة");
-    navigate("/orders");
   };
 
   return (
@@ -40,7 +64,6 @@ const ReturnRequest = () => {
         <div className="w-5" />
       </header>
 
-      {/* Progress */}
       <div className="px-4 py-3" dir="rtl">
         <div className="flex items-center gap-1">
           {["سبب الإرجاع", "الصور والتفاصيل", "التأكيد"].map((s, i) => (
@@ -55,29 +78,30 @@ const ReturnRequest = () => {
       </div>
 
       <div className="px-4 py-2 space-y-4" dir="rtl">
-        {/* Step 0: Reason */}
         {step === 0 && (
           <section className="space-y-3 animate-fade-in-up">
-            {/* Order info mock */}
-            <div className="bg-card rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border">
-              <div className="w-14 h-14 bg-secondary rounded-lg flex items-center justify-center shrink-0">
-                <Package className="w-7 h-7 text-muted-foreground" />
+            {orderCtx.orderNumber && (
+              <div className="bg-card rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border">
+                <div className="w-14 h-14 bg-secondary rounded-lg flex items-center justify-center shrink-0"><Package className="w-7 h-7 text-muted-foreground" /></div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold">طلب #{orderCtx.orderNumber}</p>
+                  {orderCtx.productName && <p className="text-xs text-muted-foreground">{orderCtx.productName}</p>}
+                  {orderCtx.deliveredAt && <p className="text-xs text-muted-foreground">تم التوصيل: {orderCtx.deliveredAt}</p>}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold">طلب #513400</p>
-                <p className="text-xs text-muted-foreground">ممتصات صدمات أمامية × 1</p>
-                <p className="text-xs text-muted-foreground">تم التوصيل: 25 مارس 2026</p>
+            )}
+            {!orderCtx.productName && (
+              <div>
+                <h2 className="text-sm font-bold mb-2">اسم المنتج المراد إرجاعه</h2>
+                <input value={productName} onChange={(e) => setProductName(e.target.value)} className="w-full h-11 rounded-xl bg-card border border-border px-3 text-sm outline-none" placeholder="مثال: فلتر هواء" />
               </div>
-            </div>
+            )}
 
             <h2 className="text-sm font-bold">ما سبب الإرجاع؟</h2>
             <div className="space-y-2">
               {returnReasons.map((reason) => (
-                <button
-                  key={reason}
-                  onClick={() => setSelectedReason(reason)}
-                  className={`w-full bg-card rounded-xl p-3 text-right shadow-sm transition-all flex items-center gap-3 ${selectedReason === reason ? "border-2 border-primary" : "border border-border"}`}
-                >
+                <button key={reason} onClick={() => setSelectedReason(reason)}
+                  className={`w-full bg-card rounded-xl p-3 text-right shadow-sm transition-all flex items-center gap-3 ${selectedReason === reason ? "border-2 border-primary" : "border border-border"}`}>
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selectedReason === reason ? "bg-primary border-primary" : "border-border"}`}>
                     {selectedReason === reason && <Check className="w-3 h-3 text-primary-foreground" />}
                   </div>
@@ -88,7 +112,6 @@ const ReturnRequest = () => {
           </section>
         )}
 
-        {/* Step 1: Photos & Details */}
         {step === 1 && (
           <section className="space-y-4 animate-fade-in-up">
             <div>
@@ -97,12 +120,7 @@ const ReturnRequest = () => {
                 {images.map((img, i) => (
                   <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-border">
                     <img src={img} alt="" className="w-full h-full object-cover" />
-                    <button
-                      onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))}
-                      className="absolute top-1 left-1 w-6 h-6 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground text-xs font-bold"
-                    >
-                      ×
-                    </button>
+                    <button onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))} className="absolute top-1 left-1 w-6 h-6 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground text-xs font-bold">×</button>
                   </div>
                 ))}
                 {images.length < 4 && (
@@ -117,17 +135,11 @@ const ReturnRequest = () => {
 
             <div>
               <h2 className="text-sm font-bold mb-2">تفاصيل إضافية</h2>
-              <textarea
-                value={details}
-                onChange={(e) => setDetails(e.target.value)}
-                className="w-full h-24 bg-card border border-border rounded-xl p-3 text-sm outline-none resize-none placeholder:text-muted-foreground focus:border-primary transition-colors"
-                placeholder="اشرح المشكلة بالتفصيل..."
-              />
+              <textarea value={details} onChange={(e) => setDetails(e.target.value)} className="w-full h-24 bg-card border border-border rounded-xl p-3 text-sm outline-none resize-none placeholder:text-muted-foreground focus:border-primary transition-colors" placeholder="اشرح المشكلة بالتفصيل..." />
             </div>
           </section>
         )}
 
-        {/* Step 2: Confirmation */}
         {step === 2 && (
           <section className="space-y-4 animate-fade-in-up">
             <div className="bg-warning/10 rounded-xl p-4 border border-warning/20 flex items-start gap-3">
@@ -140,23 +152,11 @@ const ReturnRequest = () => {
 
             <div className="bg-card rounded-xl p-4 shadow-sm space-y-3">
               <h3 className="text-sm font-bold">ملخص طلب الإرجاع</h3>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">المنتج</span>
-                <span className="font-semibold">ممتصات صدمات أمامية</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">السبب</span>
-                <span className="font-semibold text-left max-w-[60%]">{selectedReason}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">الصور المرفقة</span>
-                <span className="font-semibold">{images.length} صور</span>
-              </div>
+              <div className="flex justify-between text-sm"><span className="text-muted-foreground">المنتج</span><span className="font-semibold">{productName}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-muted-foreground">السبب</span><span className="font-semibold text-left max-w-[60%]">{selectedReason}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-muted-foreground">الصور المرفقة</span><span className="font-semibold">{images.length} صور</span></div>
               {details && (
-                <div className="border-t border-border pt-2">
-                  <p className="text-xs text-muted-foreground mb-1">التفاصيل:</p>
-                  <p className="text-xs">{details}</p>
-                </div>
+                <div className="border-t border-border pt-2"><p className="text-xs text-muted-foreground mb-1">التفاصيل:</p><p className="text-xs">{details}</p></div>
               )}
             </div>
 
@@ -170,10 +170,7 @@ const ReturnRequest = () => {
                   "رسوم الشحن غير قابلة للاسترداد",
                   "المنتجات الكهربائية والإلكترونية لا يتم إرجاعها إلا إذا كانت معيبة",
                 ].map((rule, i) => (
-                  <li key={i} className="text-xs text-muted-foreground flex items-start gap-2">
-                    <span className="text-primary mt-0.5 shrink-0">•</span>
-                    <span>{rule}</span>
-                  </li>
+                  <li key={i} className="text-xs text-muted-foreground flex items-start gap-2"><span className="text-primary mt-0.5 shrink-0">•</span><span>{rule}</span></li>
                 ))}
               </ul>
             </div>
@@ -181,15 +178,9 @@ const ReturnRequest = () => {
         )}
       </div>
 
-      {/* Bottom Action */}
       <div className="sticky bottom-[var(--bottom-nav-height)] bg-card border-t border-border px-4 py-3" dir="rtl">
-        <button
-          onClick={() => {
-            if (step < 2) setStep(step + 1);
-            else handleSubmit();
-          }}
-          className="w-full bg-primary text-primary-foreground font-bold text-sm py-3.5 rounded-xl active:scale-[0.97] transition-transform shadow-md"
-        >
+        <button onClick={() => { if (step < 2) setStep(step + 1); else handleSubmit(); }} disabled={saving} className="w-full bg-primary text-primary-foreground font-bold text-sm py-3.5 rounded-xl active:scale-[0.97] transition-transform shadow-md flex items-center justify-center gap-2 disabled:opacity-60">
+          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           {step === 2 ? "إرسال طلب الإرجاع" : "التالي"}
         </button>
       </div>
