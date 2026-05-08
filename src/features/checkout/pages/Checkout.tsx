@@ -14,10 +14,14 @@ import { toast } from "sonner";
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { items, subtotal, coupon, discount, clearCart } = useCart();
+  const { items, subtotal, coupon, discount, discountAmount, clearCart } = useCart();
   const { format, currency, setCurrencyCode } = useCurrency();
   const { user } = useAuth();
-  const [selectedAddress, setSelectedAddress] = useState("1");
+  const { data: dbZones } = useDeliveryZones();
+
+  // Build addresses from user profile (loaded once)
+  const [addresses, setAddresses] = useState<{ id: string; name: string; city: string; detail: string; phone: string; isDefault: boolean }[]>([]);
+  const [selectedAddress, setSelectedAddress] = useState("default");
   const [selectedPayment, setSelectedPayment] = useState("cod");
   const [selectedExchange, setSelectedExchange] = useState<string | null>(null);
   const [transferType, setTransferType] = useState<"name" | "account">("name");
@@ -30,10 +34,17 @@ const Checkout = () => {
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const selectedAddr = addresses.find((a) => a.id === selectedAddress);
-  const zone = deliveryZones.find((z) => z.city === selectedAddr?.city);
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("profiles").select("full_name,phone,city,address").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (data) setAddresses([{ id: "default", name: data.full_name || "العنوان الأساسي", city: data.city || "", detail: data.address || "", phone: data.phone || "", isDefault: true }]);
+    });
+  }, [user]);
+
+  const selectedAddr = addresses.find((a) => a.id === selectedAddress) || addresses[0];
+  const zones = (dbZones || []).map((z: any) => ({ city: z.city, fee: Number(z.fee), freeAbove: Number(z.free_above || 0), estimatedDays: z.estimated_days }));
+  const zone = zones.find((z) => z.city === selectedAddr?.city);
   const deliveryFee = zone ? (subtotal >= zone.freeAbove ? 0 : zone.fee) : 25;
-  const discountAmount = subtotal * (discount / 100);
   const afterDiscount = subtotal - discountAmount;
   const vat = afterDiscount * 0.15;
   const total = afterDiscount + deliveryFee + vat;
