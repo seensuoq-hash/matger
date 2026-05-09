@@ -141,13 +141,31 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <Button variant="ghost" size="icon" className="relative h-8 w-8">
+            <Button variant="ghost" size="icon" className="relative h-8 w-8" onClick={() => navigate("/admin/notifications")} title="الإشعارات">
               <Bell className="h-4 w-4" />
               <span className="absolute top-1 right-1 h-1.5 w-1.5 bg-destructive rounded-full" />
             </Button>
-            <div className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
-              م
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold hover:opacity-90 transition" aria-label="حساب المدير">
+                  {initial}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel className="text-xs truncate">{user?.email || "المدير"}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-xs" onClick={() => navigate("/admin/settings")}>
+                  <Settings className="h-3.5 w-3.5 ml-2" />الإعدادات
+                </DropdownMenuItem>
+                <DropdownMenuItem className="text-xs" onClick={() => navigate("/")}>
+                  <LogOut className="h-3.5 w-3.5 ml-2" />العودة للمتجر
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-xs text-destructive focus:text-destructive" onClick={async () => { await signOut(); navigate("/auth"); }}>
+                  <LogOut className="h-3.5 w-3.5 ml-2" />تسجيل الخروج
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 
