@@ -34,13 +34,13 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="h-16 flex items-center justify-center border-b border-border px-4">
+      <div className="h-12 flex items-center justify-center border-b border-border px-3">
         {collapsed ? (
-          <span className="text-xl font-bold text-primary">⚙️</span>
+          <span className="text-lg font-bold text-primary">⚙️</span>
         ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-xl">⚙️</span>
-            <span className="font-bold text-primary text-sm">لوحة التحكم</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-base">⚙️</span>
+            <span className="font-bold text-primary text-xs">لوحة التحكم</span>
           </div>
         )}
       </div>
