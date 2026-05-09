@@ -58,10 +58,10 @@ const AdminDashboard = () => {
     const totalCustomers = (customers || []).length;
 
     return [
-      { label: "إجمالي المبيعات", value: `${totalSales.toLocaleString()} ر.س`, change: "+12.5%", up: true, icon: DollarSign },
-      { label: "الطلبات", value: `${totalOrders}`, change: "+8.3%", up: true, icon: ShoppingCart },
-      { label: "العملاء", value: `${totalCustomers}`, change: "+5.2%", up: true, icon: Users },
-      { label: "المنتجات", value: `${totalProducts}`, change: "+3.1%", up: true, icon: Package },
+      { label: "إجمالي المبيعات", value: `${totalSales.toLocaleString()} ر.س`, change: "+12.5%", up: true, icon: DollarSign, href: "/admin/reports" },
+      { label: "الطلبات", value: `${totalOrders}`, change: "+8.3%", up: true, icon: ShoppingCart, href: "/admin/orders" },
+      { label: "العملاء", value: `${totalCustomers}`, change: "+5.2%", up: true, icon: Users, href: "/admin/customers" },
+      { label: "المنتجات", value: `${totalProducts}`, change: "+3.1%", up: true, icon: Package, href: "/admin/products" },
     ];
   }, [orders, products, customers]);
 
@@ -81,27 +81,31 @@ const AdminDashboard = () => {
 
   return (
     <AdminLayout>
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-lg font-bold text-foreground">لوحة التحكم</h1>
-          <p className="text-[11px] text-muted-foreground">نظرة عامة على أداء المتجر</p>
+      <div className="space-y-3">
+        <div className="flex items-end justify-between">
+          <div>
+            <h1 className="text-base font-bold text-foreground">لوحة التحكم</h1>
+            <p className="text-[10px] text-muted-foreground">نظرة عامة على أداء المتجر</p>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           {kpis.map((kpi) => (
-            <Card key={kpi.label} className="overflow-hidden">
-              <CardContent className="p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <kpi.icon className="h-4 w-4" />
-                  </div>
-                  <span className={`flex items-center gap-0.5 text-[10px] font-medium ${kpi.up ? "text-primary" : "text-destructive"}`}>
-                    {kpi.up ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
-                    {kpi.change}
-                  </span>
+            <Card key={kpi.label} className="overflow-hidden hover:shadow-sm transition-all cursor-pointer" onClick={() => navigate(kpi.href)}>
+              <CardContent className="p-2 flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                  <kpi.icon className="h-4 w-4" />
                 </div>
-                <p className="text-base font-bold text-foreground">{kpi.value}</p>
-                <p className="text-[10px] text-muted-foreground">{kpi.label}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-sm font-bold text-foreground leading-tight truncate">{kpi.value}</p>
+                    <span className={`flex items-center gap-0.5 text-[9px] font-medium shrink-0 ${kpi.up ? "text-primary" : "text-destructive"}`}>
+                      {kpi.up ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
+                      {kpi.change}
+                    </span>
+                  </div>
+                  <p className="text-[9px] text-muted-foreground leading-tight mt-0.5 truncate">{kpi.label}</p>
+                </div>
               </CardContent>
             </Card>
           ))}

@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Package, ShoppingCart, Users, Truck, RotateCcw,
   Settings, BarChart3, ChevronRight, ChevronLeft, Menu, Bell, Search, LogOut,
@@ -8,6 +8,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -30,17 +32,20 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const initial = (user?.user_metadata?.full_name || user?.email || "م").charAt(0).toUpperCase();
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="h-16 flex items-center justify-center border-b border-border px-4">
+      <div className="h-12 flex items-center justify-center border-b border-border px-3">
         {collapsed ? (
-          <span className="text-xl font-bold text-primary">⚙️</span>
+          <span className="text-lg font-bold text-primary">⚙️</span>
         ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-xl">⚙️</span>
-            <span className="font-bold text-primary text-sm">لوحة التحكم</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-base">⚙️</span>
+            <span className="font-bold text-primary text-xs">لوحة التحكم</span>
           </div>
         )}
       </div>
@@ -116,7 +121,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
       <aside
         className={cn(
           "hidden lg:flex flex-col bg-card border-l border-border shadow-sm transition-all",
-          collapsed ? "w-16" : "w-60"
+          collapsed ? "w-14" : "w-52"
         )}
       >
         <SidebarContent />
@@ -125,29 +130,47 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}>
-              <Menu className="h-5 w-5" />
+        <header className="h-12 bg-card border-b border-border flex items-center justify-between px-3 gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="lg:hidden h-8 w-8" onClick={() => setMobileOpen(true)}>
+              <Menu className="h-4 w-4" />
             </Button>
             <div className="relative hidden sm:block">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="بحث..." className="pr-9 w-64 h-9 text-sm" />
+              <Search className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input placeholder="بحث..." className="pr-8 w-56 h-8 text-xs" />
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-1 right-1 h-2 w-2 bg-destructive rounded-full" />
+          <div className="flex items-center gap-1.5">
+            <Button variant="ghost" size="icon" className="relative h-8 w-8" onClick={() => navigate("/admin/notifications")} title="الإشعارات">
+              <Bell className="h-4 w-4" />
+              <span className="absolute top-1 right-1 h-1.5 w-1.5 bg-destructive rounded-full" />
             </Button>
-            <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-              م
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold hover:opacity-90 transition" aria-label="حساب المدير">
+                  {initial}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel className="text-xs truncate">{user?.email || "المدير"}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-xs" onClick={() => navigate("/admin/settings")}>
+                  <Settings className="h-3.5 w-3.5 ml-2" />الإعدادات
+                </DropdownMenuItem>
+                <DropdownMenuItem className="text-xs" onClick={() => navigate("/")}>
+                  <LogOut className="h-3.5 w-3.5 ml-2" />العودة للمتجر
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-xs text-destructive focus:text-destructive" onClick={async () => { await signOut(); navigate("/auth"); }}>
+                  <LogOut className="h-3.5 w-3.5 ml-2" />تسجيل الخروج
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-3 md:p-5 overflow-y-auto">
+        <main className="flex-1 p-2.5 md:p-4 overflow-y-auto">
           {children}
         </main>
       </div>
