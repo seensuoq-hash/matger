@@ -32,6 +32,9 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const initial = (user?.user_metadata?.full_name || user?.email || "م").charAt(0).toUpperCase();
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
