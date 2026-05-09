@@ -32,31 +32,31 @@ const ProductsTable = ({ products, onEdit, onDelete }: Props) => {
           {products.length === 0 ? (
             <TableRow><TableCell colSpan={6} className="p-0"><AdminEmptyState title="لا توجد منتجات مطابقة" description="جرب تغيير كلمات البحث أو الفلتر" /></TableCell></TableRow>
           ) : products.map((product) => (
-            <TableRow key={product.id}>
-              <TableCell className="py-2">
+            <TableRow key={product.id} className="hover:bg-muted/40">
+              <TableCell className="py-1.5">
                 <div className="flex items-center gap-2">
-                  <img src={product.image} alt="" className="h-8 w-8 rounded object-cover bg-muted" />
+                  <img src={product.image} alt="" className="h-7 w-7 rounded object-cover bg-muted" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-foreground truncate max-w-[140px]">{product.name}</p>
                     <p className="text-[10px] text-muted-foreground">{product.brand}</p>
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="hidden sm:table-cell text-[10px] text-muted-foreground font-mono py-2">{product.sku}</TableCell>
-              <TableCell className="py-2">
+              <TableCell className="hidden sm:table-cell text-[10px] text-muted-foreground font-mono py-1.5">{product.sku}</TableCell>
+              <TableCell className="py-1.5">
                 <p className="text-xs font-semibold text-foreground">{format(product.price)}</p>
                 {product.oldPrice && <p className="text-[9px] text-muted-foreground line-through">{format(product.oldPrice)}</p>}
               </TableCell>
-              <TableCell className="hidden md:table-cell py-2"><Badge variant="outline" className="text-[9px] h-5">{product.category}</Badge></TableCell>
-              <TableCell className="py-2">
+              <TableCell className="hidden md:table-cell py-1.5"><Badge variant="outline" className="text-[9px] h-5">{product.category}</Badge></TableCell>
+              <TableCell className="py-1.5">
                 <Badge variant={product.inStock ? "default" : "destructive"} className="text-[9px] h-5">
                   {product.inStock ? "متوفر" : "نفد"}
                 </Badge>
               </TableCell>
-              <TableCell className="py-2">
+              <TableCell className="py-1.5">
                 <div className="flex gap-0.5">
-                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => onEdit(product)}><Edit className="h-3 w-3" /></Button>
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => onDelete(product)}><Trash2 className="h-3 w-3" /></Button>
+                  <Button variant="ghost" size="icon" className="h-6 w-6" title="تعديل" onClick={() => onEdit(product)}><Edit className="h-3 w-3" /></Button>
+                  <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10" title="حذف" onClick={() => onDelete(product)}><Trash2 className="h-3 w-3" /></Button>
                 </div>
               </TableCell>
             </TableRow>
