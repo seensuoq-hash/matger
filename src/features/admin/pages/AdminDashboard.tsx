@@ -58,10 +58,10 @@ const AdminDashboard = () => {
     const totalCustomers = (customers || []).length;
 
     return [
-      { label: "إجمالي المبيعات", value: `${totalSales.toLocaleString()} ر.س`, change: "+12.5%", up: true, icon: DollarSign },
-      { label: "الطلبات", value: `${totalOrders}`, change: "+8.3%", up: true, icon: ShoppingCart },
-      { label: "العملاء", value: `${totalCustomers}`, change: "+5.2%", up: true, icon: Users },
-      { label: "المنتجات", value: `${totalProducts}`, change: "+3.1%", up: true, icon: Package },
+      { label: "إجمالي المبيعات", value: `${totalSales.toLocaleString()} ر.س`, change: "+12.5%", up: true, icon: DollarSign, href: "/admin/reports" },
+      { label: "الطلبات", value: `${totalOrders}`, change: "+8.3%", up: true, icon: ShoppingCart, href: "/admin/orders" },
+      { label: "العملاء", value: `${totalCustomers}`, change: "+5.2%", up: true, icon: Users, href: "/admin/customers" },
+      { label: "المنتجات", value: `${totalProducts}`, change: "+3.1%", up: true, icon: Package, href: "/admin/products" },
     ];
   }, [orders, products, customers]);
 
