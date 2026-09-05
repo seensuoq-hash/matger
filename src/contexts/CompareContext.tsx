@@ -15,11 +15,15 @@ export const CompareProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<Product[]>([]);
 
   const addItem = useCallback((product: Product): boolean => {
-    if (items.length >= 3) return false;
-    if (items.find((p) => p.id === product.id)) return false;
-    setItems((prev) => [...prev, product]);
-    return true;
-  }, [items]);
+    let added = false;
+    setItems((prev) => {
+      if (prev.length >= 3) return prev;
+      if (prev.find((p) => p.id === product.id)) return prev;
+      added = true;
+      return [...prev, product];
+    });
+    return added;
+  }, []);
 
   const removeItem = useCallback((productId: string) => {
     setItems((prev) => prev.filter((p) => p.id !== productId));

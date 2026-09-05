@@ -2,6 +2,7 @@ export interface Customer {
   id: string; name: string; phone: string; type: string; typeLabel: string;
   city: string; totalOrders: number; totalSpent: number;
   status: "نشط" | "معلق" | "محظور"; joinDate: string; document?: string;
+  systemRole?: "admin" | "moderator" | "user";
 }
 
 export const statusColors: Record<string, string> = {

@@ -1,117 +1,191 @@
-import { useState } from "react";
-import { ArrowRight, Filter, Truck, RotateCcw, Eye, Package, CheckCircle2, XCircle, Clock, Loader2 } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { Package, Loader2, Table as TableIcon, LayoutGrid } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
-import { useCart } from "@/contexts/CartContext";
-import { useOrders } from "@/hooks/useSupabaseQuery";
 import { supabase } from "@/integrations/supabase/client";
+import ClientDataGrid from "@/components/ui/ClientDataGrid";
+import { toast } from "sonner";
 
-const tabs = ["الكل", "جديد", "قيد الشحن", "مكتمل", "ملغي"];
-
-const statusConfig: Record<string, { color: string; icon: typeof Clock; progressStep: number }> = {
-  "جديد": { color: "text-warning bg-warning/10 border-warning/20", icon: Clock, progressStep: 0 },
-  "قيد المعالجة": { color: "text-warning bg-warning/10 border-warning/20", icon: Clock, progressStep: 0 },
-  "قيد الشحن": { color: "text-primary bg-primary/10 border-primary/20", icon: Truck, progressStep: 1 },
-  "مكتمل": { color: "text-success bg-success/10 border-success/20", icon: CheckCircle2, progressStep: 2 },
-  "ملغي": { color: "text-destructive bg-destructive/10 border-destructive/20", icon: XCircle, progressStep: -1 },
-};
-
-const progressSteps = ["جديد", "قيد الشحن", "مكتمل"];
+import { orderTabs, OrderRow } from "@/features/orders/types";
+import { CustomerOrderCard } from "@/features/orders/components/CustomerOrderCard";
+import { getOrderColumns } from "@/features/orders/components/ordersGridColumns";
+import { OrdersHeaderBar } from "@/features/orders/components/OrdersHeaderBar";
 
 const Orders = () => {
   const [activeTab, setActiveTab] = useState(0);
+  const [dbOrders, setDbOrders] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<"grid" | "cards">("grid");
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Use a custom query for user's orders only
-  const { data: dbOrders, isLoading } = useOrders();
+  useEffect(() => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+    let mounted = true;
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("orders")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false });
+        if (!mounted) return;
+        setDbOrders(data ?? []);
+      } finally {
+        if (mounted) setIsLoading(false);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
 
-  const orders = (dbOrders || [])
-    .filter(o => o.user_id === user?.id)
-    .map(o => ({
-      id: o.order_number,
-      status: o.status,
-      date: o.created_at.split("T")[0],
-      total: Number(o.total),
-      city: o.city,
-      paymentMethod: o.payment_method,
+  const orders: OrderRow[] = useMemo(() => {
+    return dbOrders.map((o) => ({
+      id: o.id,
+      orderNumber: o.order_number || o.id.slice(0, 8),
+      status: o.status || "جديد",
+      date: (o.created_at || "").split("T")[0],
+      total: Number(o.total || 0),
+      city: o.city || "صنعاء",
+      paymentMethod: o.payment_method || "الدفع عند الاستلام",
     }));
+  }, [dbOrders]);
 
-  const filteredOrders = activeTab === 0
-    ? orders
-    : orders.filter((o) => o.status === tabs[activeTab]);
+  const filteredOrders = useMemo(() => {
+    return activeTab === 0
+      ? orders
+      : orders.filter((o) => o.status === orderTabs[activeTab]);
+  }, [orders, activeTab]);
+
+  const copyOrderNumber = (num: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(num);
+    toast.success(`تم نسخ رقم الطلب #${num}`);
+  };
+
+  const gridColumns = useMemo(
+    () => getOrderColumns({ navigate, onCopyOrderNumber: copyOrderNumber }),
+    [navigate]
+  );
 
   if (isLoading) {
-    return <AppLayout><div className="flex items-center justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div></AppLayout>;
+    return (
+      <AppLayout>
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      </AppLayout>
+    );
   }
 
   return (
     <AppLayout>
-      <header className="bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="active:scale-95 transition-transform"><ArrowRight className="w-5 h-5" /></button>
-        <h1 className="text-base font-bold">طلباتي</h1>
-        <span className="text-xs font-medium bg-primary-foreground/20 px-2 py-0.5 rounded-full">{orders.length}</span>
-      </header>
+      <OrdersHeaderBar
+        ordersCount={orders.length}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        navigate={navigate}
+      />
 
-      <div className="flex gap-1 px-4 py-3 overflow-x-auto scrollbar-hide" dir="rtl">
-        {tabs.map((tab, i) => (
-          <button key={tab} onClick={() => setActiveTab(i)} className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition-all ${activeTab === i ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground border border-border"}`}>
-            {tab}
-            {i === 0 && <span className="mr-1 text-[10px] opacity-70">({orders.length})</span>}
-          </button>
-        ))}
-      </div>
+      <div className="px-4 md:px-0 space-y-6 pb-10" dir="rtl">
+        {/* Filter Tabs & Mobile View Switcher */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+            {orderTabs.map((tab, i) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(i)}
+                className={`shrink-0 text-xs font-bold px-4 py-2 rounded-xl transition-all ${
+                  activeTab === i
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "bg-card text-muted-foreground border border-border hover:text-foreground"
+                }`}
+              >
+                {tab}
+                {i === 0 && (
+                  <span className="mr-1.5 text-[10px] opacity-80">
+                    ({orders.length})
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
 
-      <div className="px-4 space-y-3 pb-4" dir="rtl">
+          <div className="md:hidden flex items-center justify-end gap-1 bg-muted p-1 rounded-xl border border-border w-fit self-end">
+            <button
+              onClick={() => setViewMode("grid")}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                viewMode === "grid"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground"
+              }`}
+            >
+              <TableIcon className="w-3.5 h-3.5 text-primary" />
+              <span>جدول</span>
+            </button>
+            <button
+              onClick={() => setViewMode("cards")}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                viewMode === "cards"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground"
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>بطاقات</span>
+            </button>
+          </div>
+        </div>
+
+        {/* View Rendering */}
         {filteredOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Package className="w-12 h-12 text-muted-foreground/30 mb-3" />
-            <h3 className="text-base font-bold mb-1">لا توجد طلبات</h3>
-            <p className="text-sm text-muted-foreground">لم يتم العثور على طلبات في هذا التصنيف</p>
+          <div className="flex flex-col items-center justify-center py-20 bg-card border border-border rounded-2xl text-center">
+            <Package className="w-14 h-14 text-muted-foreground/30 mb-3" />
+            <h3 className="text-base font-bold text-foreground mb-1">
+              لا توجد طلبات في هذا القسم
+            </h3>
+            <p className="text-xs text-muted-foreground mb-4">
+              عند قيامك بطلب أي قطعة ستظهر تفاصيلها وحالتها هنا مباشرة
+            </p>
+            <button
+              onClick={() => navigate("/")}
+              className="bg-primary text-primary-foreground text-xs font-bold px-6 py-2.5 rounded-xl hover:bg-primary/90 transition-all"
+            >
+              تصفح المتجر
+            </button>
+          </div>
+        ) : viewMode === "grid" ? (
+          <div className="animate-fade-in">
+            <ClientDataGrid<OrderRow>
+              columns={gridColumns}
+              data={filteredOrders}
+              rowKey={(r) => r.id}
+              title="جدول تفاصيل شحنات العميل"
+              subtitle="انقر على أي صف للانتقال لتفاصيل تتبع الشحنة، أو استخدم مفاتيح الأسهم"
+              searchable={true}
+              searchPlaceholder="بحث برقم الطلب، المدينة، أو الحالة..."
+              enableExport={true}
+              exportFileName="سجل_طلبات_العميل"
+              onRowClick={(row) =>
+                navigate(`/order-tracking/${row.orderNumber || row.id}`)
+              }
+            />
           </div>
         ) : (
-          filteredOrders.map((order, idx) => {
-            const config = statusConfig[order.status] || statusConfig["جديد"];
-            const StatusIcon = config.icon;
-
-            return (
-              <div key={order.id} className={`bg-card rounded-xl shadow-sm overflow-hidden animate-fade-in-up`}>
-                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold">{order.id}</span>
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 ${config.color}`}>
-                      <StatusIcon className="w-3 h-3" />
-                      {order.status}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground">{order.date}</span>
-                </div>
-
-                {order.status !== "ملغي" && (
-                  <div className="px-4 py-3">
-                    <div className="flex items-center gap-0.5">
-                      {progressSteps.map((step, i) => (
-                        <div key={step} className="flex items-center flex-1 last:flex-initial">
-                          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0 ${i <= config.progressStep ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-                            {i < config.progressStep ? "✓" : i + 1}
-                          </div>
-                          {i < progressSteps.length - 1 && <div className={`flex-1 h-0.5 mx-1 rounded-full ${i < config.progressStep ? "bg-primary" : "bg-muted"}`} />}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="px-4 py-3 border-t border-border flex items-center justify-between">
-                  <span className="text-sm font-bold">SAR {order.total.toFixed(2)}</span>
-                  <div className="flex gap-2">
-                    <span className="text-[10px] text-muted-foreground">{order.city} • {order.paymentMethod}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })
+          <div className="space-y-4 animate-fade-in">
+            {filteredOrders.map((order) => (
+              <CustomerOrderCard
+                key={order.id}
+                order={order}
+                onTrack={(trackId) => navigate(`/order-tracking/${trackId}`)}
+              />
+            ))}
+          </div>
         )}
       </div>
     </AppLayout>

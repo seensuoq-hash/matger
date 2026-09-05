@@ -44,41 +44,43 @@ const Onboarding = () => {
   const slide = slides[current];
 
   return (
-    <div className="min-h-screen max-w-md mx-auto bg-background flex flex-col" dir="rtl">
-      {/* Skip */}
-      <div className="flex justify-start px-4 pt-4">
-        <button onClick={skip} className="text-sm text-muted-foreground font-medium flex items-center gap-0.5">
-          تخطي <ChevronLeft className="w-3 h-3" />
-        </button>
-      </div>
-
-      {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center px-8 text-center animate-fade-in-up" key={current}>
-        <div className={`w-24 h-24 rounded-3xl ${slide.color} flex items-center justify-center mb-8`}>
-          <slide.icon className="w-12 h-12" />
+    <div className="min-h-screen bg-muted/20 flex flex-col items-center justify-center p-4 md:p-8" dir="rtl">
+      <div className="w-full max-w-lg bg-card md:border md:border-border md:rounded-3xl md:shadow-lg p-6 md:p-8 flex flex-col min-h-[560px] justify-between">
+        {/* Skip */}
+        <div className="flex justify-start">
+          <button onClick={skip} className="text-sm text-muted-foreground hover:text-foreground font-medium flex items-center gap-1 transition-colors">
+            تخطي <ChevronLeft className="w-4 h-4" />
+          </button>
         </div>
-        <h1 className="text-2xl font-black mb-3 leading-tight">{slide.title}</h1>
-        <p className="text-sm text-muted-foreground leading-relaxed max-w-[280px]">{slide.desc}</p>
-      </div>
 
-      {/* Dots & Button */}
-      <div className="px-6 pb-10 space-y-6">
-        <div className="flex justify-center gap-2">
-          {slides.map((_, i) => (
-            <div
-              key={i}
-              className={`h-1.5 rounded-full transition-all ${
-                i === current ? "w-8 bg-primary" : "w-1.5 bg-muted-foreground/30"
-              }`}
-            />
-          ))}
+        {/* Content */}
+        <div className="flex flex-col items-center justify-center text-center animate-fade-in py-8" key={current}>
+          <div className={`w-28 h-28 rounded-3xl ${slide.color} flex items-center justify-center mb-8 shadow-sm`}>
+            <slide.icon className="w-14 h-14" />
+          </div>
+          <h1 className="text-2xl md:text-3xl font-black mb-3 leading-tight text-foreground">{slide.title}</h1>
+          <p className="text-sm md:text-base text-muted-foreground leading-relaxed max-w-sm">{slide.desc}</p>
         </div>
-        <button
-          onClick={next}
-          className="w-full bg-primary text-primary-foreground font-bold text-sm py-4 rounded-2xl active:scale-[0.97] transition-transform shadow-lg"
-        >
-          {current < slides.length - 1 ? "التالي" : "ابدأ التسوق"}
-        </button>
+
+        {/* Dots & Button */}
+        <div className="space-y-6 pt-4">
+          <div className="flex justify-center gap-2">
+            {slides.map((_, i) => (
+              <div
+                key={i}
+                className={`h-2 rounded-full transition-all ${
+                  i === current ? "w-8 bg-primary" : "w-2 bg-muted-foreground/30"
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            onClick={next}
+            className="w-full bg-primary text-primary-foreground font-bold text-base py-4 rounded-2xl hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md"
+          >
+            {current < slides.length - 1 ? "التالي" : "ابدأ التسوق وتصفح الكتالوج"}
+          </button>
+        </div>
       </div>
     </div>
   );

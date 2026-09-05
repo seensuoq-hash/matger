@@ -1,61 +1,141 @@
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Eye } from "lucide-react";
-import AdminEmptyState from "../AdminEmptyState";
 import { Order, OrderStatus, paymentStatusColor } from "./OrderTypes";
+import AdminDataGrid, { GridColumn } from "../AdminDataGrid";
 
 const statusColorMap: Record<OrderStatus, string> = {
-  "جديد": "bg-accent text-accent-foreground",
-  "قيد المعالجة": "bg-warning/10 text-warning",
-  "قيد الشحن": "bg-primary/10 text-primary",
-  "مكتمل": "bg-primary/10 text-primary",
-  "ملغي": "bg-destructive/10 text-destructive",
+  "جديد": "bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-300/30",
+  "قيد المعالجة": "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-300/30",
+  "قيد الشحن": "bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-300/30",
+  "مكتمل": "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-300/30",
+  "ملغي": "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-300/30",
 };
 
 interface Props {
   orders: Order[];
   onViewOrder: (order: Order) => void;
+  loading?: boolean;
 }
 
-const OrdersTable = ({ orders, onViewOrder }: Props) => (
-  <div className="overflow-x-auto">
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="text-right text-[11px]">الطلب</TableHead>
-          <TableHead className="text-right text-[11px]">العميل</TableHead>
-          <TableHead className="text-right text-[11px] hidden sm:table-cell">الدفع</TableHead>
-          <TableHead className="text-right text-[11px]">المبلغ</TableHead>
-          <TableHead className="text-right text-[11px]">الحالة</TableHead>
-          <TableHead className="text-right text-[11px] w-12"></TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {orders.length === 0 ? (
-          <TableRow><TableCell colSpan={6} className="p-0"><AdminEmptyState title="لا توجد طلبات مطابقة" description="جرب تغيير البحث أو الفلتر" /></TableCell></TableRow>
-        ) : orders.map((order) => (
-          <TableRow key={order.id} className="cursor-pointer hover:bg-muted/40" onClick={() => onViewOrder(order)}>
-            <TableCell className="py-2">
-              <span className="text-xs font-mono font-medium text-foreground">{order.id}</span>
-              <p className="text-[10px] text-muted-foreground">{order.date}</p>
-            </TableCell>
-            <TableCell className="py-2">
-              <p className="text-xs font-medium text-foreground">{order.customer}</p>
-              <p className="text-[10px] text-muted-foreground">{order.customerType} • {order.city}</p>
-            </TableCell>
-            <TableCell className="hidden sm:table-cell py-2">
-              <p className="text-[11px] text-foreground">{order.paymentMethod}</p>
-              {order.exchange && <p className="text-[10px] text-muted-foreground">{order.exchange}</p>}
-              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${paymentStatusColor[order.paymentStatus]}`}>{order.paymentStatus}</span>
-            </TableCell>
-            <TableCell className="text-xs font-semibold text-foreground py-2">{order.total.toLocaleString()} ر.س</TableCell>
-            <TableCell className="py-2"><span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${statusColorMap[order.status]}`}>{order.status}</span></TableCell>
-            <TableCell className="py-2"><Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); onViewOrder(order); }}><Eye className="h-3 w-3" /></Button></TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  </div>
-);
+const columns: GridColumn<Order>[] = [
+  {
+    key: "id",
+    header: "رقم الطلب",
+    sortable: true,
+    width: "min-w-[110px]",
+    cell: (order) => (
+      <div>
+        <span className="font-mono font-semibold text-primary text-[11px]">{order.id}</span>
+        <p className="text-[10px] text-muted-foreground mt-0.5">{order.date}</p>
+      </div>
+    ),
+  },
+  {
+    key: "customer",
+    header: "العميل",
+    sortable: true,
+    width: "min-w-[140px]",
+    cell: (order) => (
+      <div>
+        <p className="font-medium text-foreground text-[11px]">{order.customer}</p>
+        <p className="text-[10px] text-muted-foreground mt-0.5">
+          {order.customerType} • {order.city}
+        </p>
+      </div>
+    ),
+  },
+  {
+    key: "paymentMethod",
+    header: "الدفع",
+    width: "min-w-[120px]",
+    cell: (order) => (
+      <div className="flex flex-col gap-1">
+        <p className="text-[11px] text-foreground">{order.paymentMethod}</p>
+        {order.exchange && (
+          <p className="text-[10px] text-muted-foreground">{order.exchange}</p>
+        )}
+        <span
+          className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium w-fit ${paymentStatusColor[order.paymentStatus]}`}
+        >
+          {order.paymentStatus}
+        </span>
+      </div>
+    ),
+  },
+  {
+    key: "total",
+    header: "المبلغ",
+    sortable: true,
+    align: "left",
+    width: "min-w-[90px]",
+    cell: (order) => (
+      <span className="font-bold text-[11px] text-emerald-600 dark:text-emerald-400 tabular-nums">
+        {order.total.toLocaleString("ar-SA")} ر.س
+      </span>
+    ),
+  },
+  {
+    key: "status",
+    header: "الحالة",
+    width: "min-w-[100px]",
+    align: "center",
+    cell: (order) => (
+      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${statusColorMap[order.status]}`}>
+        {order.status}
+      </span>
+    ),
+  },
+  {
+    key: "_actions",
+    header: "",
+    width: "w-10",
+    align: "center",
+    cell: (order, _, onViewOrder?: (o: Order) => void) => (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6 text-muted-foreground hover:text-primary"
+        title="عرض التفاصيل"
+      >
+        <Eye className="h-3 w-3" />
+      </Button>
+    ),
+  },
+];
+
+const OrdersTable = ({ orders, onViewOrder, loading }: Props) => {
+  const cols: GridColumn<Order>[] = [
+    ...columns.slice(0, 5),
+    {
+      key: "_actions",
+      header: "",
+      width: "w-10",
+      align: "center",
+      cell: (order) => (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6 text-muted-foreground hover:text-primary"
+          title="عرض التفاصيل"
+          onClick={(e) => { e.stopPropagation(); onViewOrder(order); }}
+        >
+          <Eye className="h-3 w-3" />
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <AdminDataGrid<Order>
+      columns={cols}
+      data={orders}
+      rowKey={(o) => o.id}
+      onRowClick={onViewOrder}
+      emptyMessage="لا توجد طلبات مطابقة"
+      emptyDescription="جرب تغيير البحث أو الفلتر"
+      loading={loading}
+    />
+  );
+};
 
 export default OrdersTable;

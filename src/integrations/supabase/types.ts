@@ -157,33 +157,129 @@ export type Database = {
         }
         Relationships: []
       }
+      exchange_rates: {
+        Row: {
+          code: string
+          flag: string | null
+          id: string
+          name: string
+          rate: number
+          symbol: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          flag?: string | null
+          id?: string
+          name: string
+          rate?: number
+          symbol: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          flag?: string | null
+          id?: string
+          name?: string
+          rate?: number
+          symbol?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_movements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          movement_type: string
+          new_quantity: number
+          note: string | null
+          order_id: string | null
+          previous_quantity: number
+          product_id: string
+          quantity_changed: number
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          movement_type: string
+          new_quantity: number
+          note?: string | null
+          order_id?: string | null
+          previous_quantity: number
+          product_id: string
+          quantity_changed: number
+          reason?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          movement_type?: string
+          new_quantity?: number
+          note?: string | null
+          order_id?: string | null
+          previous_quantity?: number
+          product_id?: string
+          quantity_changed?: number
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string
           created_at: string
           id: string
+          link: string | null
+          read_at: string | null
           sent: boolean
           target: string
           title: string
           type: string
+          user_id: string | null
         }
         Insert: {
           body?: string
           created_at?: string
           id?: string
+          link?: string | null
+          read_at?: string | null
           sent?: boolean
           target?: string
           title: string
           type?: string
+          user_id?: string | null
         }
         Update: {
           body?: string
           created_at?: string
           id?: string
+          link?: string | null
+          read_at?: string | null
           sent?: boolean
           target?: string
           title?: string
           type?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -271,6 +367,7 @@ export type Database = {
         Row: {
           address: string
           city: string
+          coupon_code: string | null
           created_at: string
           customer_name: string
           customer_type: string
@@ -283,15 +380,20 @@ export type Database = {
           payment_method: string
           payment_status: string
           phone: string
+          receipt_url: string | null
+          sender_name: string | null
+          sender_phone: string | null
           status: string
           subtotal: number
           total: number
           updated_at: string
           user_id: string | null
+          vat_amount: number
         }
         Insert: {
           address?: string
           city: string
+          coupon_code?: string | null
           created_at?: string
           customer_name: string
           customer_type?: string
@@ -304,15 +406,20 @@ export type Database = {
           payment_method?: string
           payment_status?: string
           phone: string
+          receipt_url?: string | null
+          sender_name?: string | null
+          sender_phone?: string | null
           status?: string
           subtotal?: number
           total?: number
           updated_at?: string
           user_id?: string | null
+          vat_amount?: number
         }
         Update: {
           address?: string
           city?: string
+          coupon_code?: string | null
           created_at?: string
           customer_name?: string
           customer_type?: string
@@ -325,11 +432,15 @@ export type Database = {
           payment_method?: string
           payment_status?: string
           phone?: string
+          receipt_url?: string | null
+          sender_name?: string | null
+          sender_phone?: string | null
           status?: string
           subtotal?: number
           total?: number
           updated_at?: string
           user_id?: string | null
+          vat_amount?: number
         }
         Relationships: []
       }
@@ -609,6 +720,98 @@ export type Database = {
         }
         Relationships: []
       }
+      support_messages: {
+        Row: {
+          attachment_url: string | null
+          created_at: string
+          id: string
+          message: string
+          sender_role: string
+          user_id: string | null
+        }
+        Insert: {
+          attachment_url?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          sender_role: string
+          user_id?: string | null
+        }
+        Update: {
+          attachment_url?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          sender_role?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_addresses: {
+        Row: {
+          address_detail: string
+          city: string
+          created_at: string
+          id: string
+          is_default: boolean
+          phone: string
+          recipient_name: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address_detail: string
+          city: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          phone: string
+          recipient_name: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address_detail?: string
+          city?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          phone?: string
+          recipient_name?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_notification_reads: {
+        Row: {
+          notification_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          notification_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          notification_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notification_reads_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -624,6 +827,42 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      user_vehicles: {
+        Row: {
+          created_at: string
+          engine: string | null
+          id: string
+          is_primary: boolean
+          make: string
+          model: string
+          user_id: string
+          vin: string | null
+          year: string
+        }
+        Insert: {
+          created_at?: string
+          engine?: string | null
+          id?: string
+          is_primary?: boolean
+          make: string
+          model: string
+          user_id: string
+          vin?: string | null
+          year: string
+        }
+        Update: {
+          created_at?: string
+          engine?: string | null
+          id?: string
+          is_primary?: boolean
+          make?: string
+          model?: string
+          user_id?: string
+          vin?: string | null
+          year?: string
         }
         Relationships: []
       }
@@ -660,15 +899,49 @@ export type Database = {
     Views: {
       [_ in never]: never
     }
-    Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
+Functions: {
+        adjust_inventory: {
+          Args: {
+            p_note?: string
+            p_product_id: string
+            p_quantity_change: number
+            p_reason: string
+          }
+          Returns: Json
         }
-        Returns: boolean
+        claim_admin_if_first: { Args: never; Returns: boolean }
+        create_order_securely: {
+          Args: {
+            p_address: string
+            p_city: string
+            p_coupon_code?: string
+            p_customer_name: string
+            p_exchange_name?: string
+            p_items: Json
+            p_notes?: string
+            p_payment_method: string
+            p_phone: string
+            p_receipt_url?: string
+            p_sender_name?: string
+            p_sender_phone?: string
+          }
+          Returns: Json
+        }
+        get_admin_dashboard_metrics: { Args: never; Returns: Json }
+        has_role: {
+          Args: {
+            _role: Database["public"]["Enums"]["app_role"]
+            _user_id: string
+          }
+          Returns: boolean
+        }
+        process_return_action: {
+          Args: { p_action: string; p_notes?: string; p_return_id: string }
+          Returns: Json
+        }
+        validate_coupon: { Args: { p_code: string }; Returns: Json }
+        increment_coupon_usage: { Args: { p_code: string }; Returns: boolean }
       }
-    }
     Enums: {
       app_role: "admin" | "moderator" | "user"
     }
@@ -686,12 +959,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -715,11 +988,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -740,11 +1013,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -765,11 +1038,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -782,11 +1055,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

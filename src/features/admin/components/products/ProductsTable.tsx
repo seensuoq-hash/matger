@@ -1,69 +1,139 @@
 import { Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Edit, Trash2 } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import AdminEmptyState from "../AdminEmptyState";
+import AdminDataGrid, { GridColumn } from "../AdminDataGrid";
 
 interface Props {
   products: Product[];
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
+  loading?: boolean;
 }
 
-const ProductsTable = ({ products, onEdit, onDelete }: Props) => {
+const ProductsTable = ({ products, onEdit, onDelete, loading }: Props) => {
   const { format } = useCurrency();
 
+  const columns: GridColumn<Product>[] = [
+    {
+      key: "name",
+      header: "المنتج",
+      sortable: true,
+      width: "min-w-[180px]",
+      cell: (product) => (
+        <div className="flex items-center gap-2">
+          <img
+            src={product.image}
+            alt=""
+            className="h-8 w-8 rounded-md object-cover bg-muted border border-border/40 flex-shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-foreground truncate max-w-[160px]">
+              {product.name}
+            </p>
+            <p className="text-[10px] text-muted-foreground">{product.brand}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "sku",
+      header: "SKU",
+      width: "min-w-[100px]",
+      cell: (product) => (
+        <span className="font-mono text-[10px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
+          {product.sku}
+        </span>
+      ),
+    },
+    {
+      key: "price",
+      header: "السعر",
+      sortable: true,
+      align: "left",
+      width: "min-w-[90px]",
+      cell: (product) => (
+        <div>
+          <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {format(product.price)}
+          </p>
+          {product.oldPrice && (
+            <p className="text-[9px] text-muted-foreground line-through tabular-nums">
+              {format(product.oldPrice)}
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "category",
+      header: "الفئة",
+      sortable: true,
+      width: "min-w-[100px]",
+      cell: (product) => (
+        <Badge variant="outline" className="text-[9px] h-5 font-normal border-primary/30 text-primary/80">
+          {product.category}
+        </Badge>
+      ),
+    },
+    {
+      key: "inStock",
+      header: "المخزون",
+      align: "center",
+      width: "min-w-[80px]",
+      cell: (product) => (
+        <Badge
+          variant={product.inStock ? "default" : "destructive"}
+          className={`text-[9px] h-5 ${
+            product.inStock
+              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-300/30 hover:bg-emerald-500/20"
+              : "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-300/30 hover:bg-red-500/20"
+          }`}
+        >
+          {product.inStock ? "✓ متوفر" : "✗ نفد"}
+        </Badge>
+      ),
+    },
+    {
+      key: "_actions",
+      header: "إجراء",
+      align: "center",
+      width: "w-20",
+      cell: (product) => (
+        <div className="flex gap-0.5 justify-center">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground hover:text-primary hover:bg-primary/10"
+            title="تعديل"
+            onClick={(e) => { e.stopPropagation(); onEdit(product); }}
+          >
+            <Edit className="h-3 w-3" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+            title="حذف"
+            onClick={(e) => { e.stopPropagation(); onDelete(product); }}
+          >
+            <Trash2 className="h-3 w-3" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="text-right text-[11px]">المنتج</TableHead>
-            <TableHead className="text-right hidden sm:table-cell text-[11px]">SKU</TableHead>
-            <TableHead className="text-right text-[11px]">السعر</TableHead>
-            <TableHead className="text-right hidden md:table-cell text-[11px]">الفئة</TableHead>
-            <TableHead className="text-right text-[11px]">الحالة</TableHead>
-            <TableHead className="text-right w-16 text-[11px]">إجراء</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {products.length === 0 ? (
-            <TableRow><TableCell colSpan={6} className="p-0"><AdminEmptyState title="لا توجد منتجات مطابقة" description="جرب تغيير كلمات البحث أو الفلتر" /></TableCell></TableRow>
-          ) : products.map((product) => (
-            <TableRow key={product.id} className="hover:bg-muted/40">
-              <TableCell className="py-1.5">
-                <div className="flex items-center gap-2">
-                  <img src={product.image} alt="" className="h-7 w-7 rounded object-cover bg-muted" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-foreground truncate max-w-[140px]">{product.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{product.brand}</p>
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell className="hidden sm:table-cell text-[10px] text-muted-foreground font-mono py-1.5">{product.sku}</TableCell>
-              <TableCell className="py-1.5">
-                <p className="text-xs font-semibold text-foreground">{format(product.price)}</p>
-                {product.oldPrice && <p className="text-[9px] text-muted-foreground line-through">{format(product.oldPrice)}</p>}
-              </TableCell>
-              <TableCell className="hidden md:table-cell py-1.5"><Badge variant="outline" className="text-[9px] h-5">{product.category}</Badge></TableCell>
-              <TableCell className="py-1.5">
-                <Badge variant={product.inStock ? "default" : "destructive"} className="text-[9px] h-5">
-                  {product.inStock ? "متوفر" : "نفد"}
-                </Badge>
-              </TableCell>
-              <TableCell className="py-1.5">
-                <div className="flex gap-0.5">
-                  <Button variant="ghost" size="icon" className="h-6 w-6" title="تعديل" onClick={() => onEdit(product)}><Edit className="h-3 w-3" /></Button>
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10" title="حذف" onClick={() => onDelete(product)}><Trash2 className="h-3 w-3" /></Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <AdminDataGrid<Product>
+      columns={columns}
+      data={products}
+      rowKey={(p) => p.id}
+      emptyMessage="لا توجد منتجات مطابقة"
+      emptyDescription="جرب تغيير كلمات البحث أو الفلتر"
+      loading={loading}
+    />
   );
 };
 

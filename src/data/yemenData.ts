@@ -24,15 +24,25 @@ export interface StoreAccount {
   phone: string;
 }
 
-export const storeAccounts: StoreAccount[] = [
-  { exchangeId: "alkuraimi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "1234567890", phone: "771000001" },
-  { exchangeId: "alamqi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "9876543210", phone: "771000002" },
-  { exchangeId: "albusairi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "1122334455", phone: "771000003" },
-  { exchangeId: "alqutaibi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "5566778899", phone: "771000004" },
-  { exchangeId: "bindawl", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "6677889900", phone: "771000005" },
-  { exchangeId: "unified", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "7788990011", phone: "771000006" },
-  { exchangeId: "alnajm", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "8899001122", phone: "771000007" },
+export const defaultStoreAccounts: StoreAccount[] = [
+  { exchangeId: "alkuraimi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
+  { exchangeId: "alamqi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
+  { exchangeId: "albusairi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
+  { exchangeId: "alqutaibi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
+  { exchangeId: "bindawl", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
+  { exchangeId: "unified", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
+  { exchangeId: "alnajm", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
 ];
+
+export const getStoreAccounts = (): StoreAccount[] => {
+  try {
+    const saved = localStorage.getItem("store_accounts");
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return defaultStoreAccounts;
+};
+
+export const storeAccounts: StoreAccount[] = getStoreAccounts();
 
 // === العملات ===
 export interface Currency {

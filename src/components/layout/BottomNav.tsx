@@ -10,7 +10,7 @@ const tabs = [
 ];
 
 const BottomNav = () => (
-  <nav className="fixed bottom-0 inset-x-0 z-50 bg-card border-t border-border h-[var(--bottom-nav-height)] flex items-center justify-around px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+  <nav className="fixed bottom-0 inset-x-0 z-50 bg-card border-t border-border h-[var(--bottom-nav-height)] flex items-center justify-around px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] md:hidden">
     {tabs.map(({ to, icon: Icon, label }) => (
       <NavLink
         key={to}

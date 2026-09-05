@@ -1,163 +1,162 @@
-import { useState } from "react";
-import { ArrowRight, Plus, MapPin, Edit2, Trash2, Check, Truck } from "lucide-react";
+import { useState, useMemo } from "react";
+import { MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { deliveryZones } from "@/data/yemenData";
 import { useCurrency } from "@/contexts/CurrencyContext";
-
-interface Address {
-  id: string;
-  name: string;
-  city: string;
-  detail: string;
-  phone: string;
-  isDefault: boolean;
-}
-
-const initialAddresses: Address[] = [
-  { id: "1", name: "المنزل", city: "صنعاء", detail: "شارع الستين، بجوار مسجد الصالح", phone: "771234567", isDefault: true },
-  { id: "2", name: "العمل", city: "صنعاء", detail: "شارع حدة، برج التجارة، الطابق 5", phone: "771234568", isDefault: false },
-];
+import { useAuth } from "@/contexts/AuthContext";
+import { useUserAddresses, useInsertMutation, useDeleteMutation } from "@/hooks/useSupabaseQuery";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+import ClientDataGrid from "@/components/ui/ClientDataGrid";
+import AddressCard, { Address } from "@/components/addresses/AddressCard";
+import AddressForm from "@/components/addresses/AddressForm";
+import { getAddressesColumns } from "@/components/addresses/addressesGridColumns";
+import { AddressesHeader } from "@/components/addresses/AddressesHeader";
+import { toast } from "sonner";
 
 const yemenCities = deliveryZones.map((z) => z.city);
 
 const Addresses = () => {
   const navigate = useNavigate();
   const { format } = useCurrency();
-  const [addresses, setAddresses] = useState(initialAddresses);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { data: dbAddresses } = useUserAddresses(user?.id);
+  const insertMutation = useInsertMutation("user_addresses", { successMessage: "تم حفظ العنوان بنجاح" });
+  const deleteMutation = useDeleteMutation("user_addresses", { successMessage: "تم حذف العنوان" });
+
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", city: "صنعاء", detail: "", phone: "" });
+  const [viewMode, setViewMode] = useState<"cards" | "grid">("cards");
 
-  const setDefault = (id: string) => {
-    setAddresses((prev) => prev.map((a) => ({ ...a, isDefault: a.id === id })));
+  const addresses: Address[] = (dbAddresses || []).map((a) => ({
+    id: a.id,
+    name: a.title,
+    city: a.city,
+    detail: a.address_detail,
+    phone: a.phone,
+    isDefault: a.is_default,
+  }));
+
+  const setDefault = async (id: string) => {
+    if (!user) return;
+    try {
+      await supabase.from("user_addresses").update({ is_default: false }).eq("user_id", user.id);
+      await supabase.from("user_addresses").update({ is_default: true }).eq("id", id);
+      queryClient.invalidateQueries({ queryKey: ["user_addresses", user.id] });
+      toast.success("تم تعيين العنوان الأساسي");
+    } catch {
+      toast.error("حدث خطأ أثناء التحديث");
+    }
   };
 
   const removeAddress = (id: string) => {
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
+    deleteMutation.mutate(id);
   };
 
   const addAddress = () => {
-    if (!form.name || !form.detail || !form.phone) return;
-    const newAddr: Address = {
-      id: Date.now().toString(),
-      ...form,
-      isDefault: addresses.length === 0,
-    };
-    setAddresses((prev) => [...prev, newAddr]);
+    if (!user) {
+      toast.error("يرجى تسجيل الدخول أولاً");
+      return;
+    }
+    if (!form.name.trim() || !form.detail.trim() || !form.phone.trim()) {
+      toast.error("يرجى إكمال جميع الحقول المطلوبة");
+      return;
+    }
+    insertMutation.mutate({
+      user_id: user.id,
+      title: form.name.trim(),
+      recipient_name: form.name.trim(),
+      city: form.city,
+      address_detail: form.detail.trim(),
+      phone: form.phone.trim(),
+      is_default: addresses.length === 0,
+    });
     setForm({ name: "", city: "صنعاء", detail: "", phone: "" });
     setShowForm(false);
   };
 
+  const gridColumns = useMemo(
+    () =>
+      getAddressesColumns({
+        formatCurrency: format,
+        onSetDefault: setDefault,
+        onRemove: removeAddress,
+      }),
+    [format]
+  );
+
   return (
     <AppLayout>
-      <header className="bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="active:scale-95 transition-transform">
-          <ArrowRight className="w-5 h-5" />
-        </button>
-        <h1 className="text-base font-bold">عناوين التوصيل</h1>
-        <button onClick={() => setShowForm(!showForm)} className="active:scale-95 transition-transform">
-          <Plus className="w-5 h-5" />
-        </button>
-      </header>
+      <AddressesHeader
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        showForm={showForm}
+        onToggleForm={() => setShowForm(!showForm)}
+        navigate={navigate}
+      />
 
-      <div className="px-4 py-4 space-y-3" dir="rtl">
+      <div className="space-y-6" dir="rtl">
         {/* Add Form */}
         {showForm && (
-          <div className="bg-card rounded-xl p-4 shadow-sm space-y-3 animate-fade-in-up border-2 border-primary">
-            <h3 className="text-sm font-bold">إضافة عنوان جديد</h3>
-            <input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full h-10 rounded-lg bg-secondary px-3 text-sm outline-none"
-              placeholder="اسم العنوان (مثل: المنزل، العمل)"
+          <AddressForm
+            form={form}
+            onChange={setForm}
+            onSubmit={addAddress}
+            onCancel={() => setShowForm(false)}
+            cities={yemenCities}
+          />
+        )}
+
+        {/* Address List in Responsive Grid or Excel DataGrid */}
+        {viewMode === "grid" ? (
+          <div className="pb-10">
+            <ClientDataGrid
+              title="دليل عناوين التوصيل المسجلة"
+              subtitle="جدول إكسل كامل لإدارة العناوين والمدن وأرقام التواصل مع التصدير"
+              columns={gridColumns}
+              data={addresses}
+              rowKey={(a) => a.id}
+              searchable={true}
+              searchPlaceholder="بحث في العناوين أو المدن أو الهواتف..."
+              searchFilter={(a, term) =>
+                a.name.toLowerCase().includes(term) ||
+                a.city.toLowerCase().includes(term) ||
+                a.detail.toLowerCase().includes(term) ||
+                a.phone.includes(term)
+              }
+              enableExport={true}
+              exportFileName={`عناوين_التوصيل_${new Date().toISOString().slice(0, 10)}`}
+              compact={true}
             />
-            <select
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-              className="w-full h-10 rounded-lg bg-secondary px-3 text-sm outline-none"
-            >
-              {yemenCities.map((city) => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
-            <textarea
-              value={form.detail}
-              onChange={(e) => setForm({ ...form, detail: e.target.value })}
-              className="w-full h-16 rounded-lg bg-secondary p-3 text-sm outline-none resize-none"
-              placeholder="تفاصيل العنوان (الشارع، الحي، علامة مميزة)"
-            />
-            <input
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full h-10 rounded-lg bg-secondary px-3 text-sm outline-none"
-              placeholder="رقم الهاتف (مثال: 771234567)"
-              type="tel"
-            />
-            <div className="flex gap-2">
-              <button onClick={addAddress} className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 rounded-xl active:scale-[0.97] transition-transform">
-                حفظ العنوان
-              </button>
-              <button onClick={() => setShowForm(false)} className="flex-1 border border-border text-foreground font-bold text-sm py-2.5 rounded-xl active:scale-[0.97] transition-transform">
-                إلغاء
-              </button>
-            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {addresses.map((addr) => (
+              <AddressCard
+                key={addr.id}
+                addr={addr}
+                onSetDefault={setDefault}
+                onRemove={removeAddress}
+                formatCurrency={format}
+              />
+            ))}
           </div>
         )}
 
-        {/* Address List */}
-        {addresses.map((addr, i) => (
-          <div
-            key={addr.id}
-            className={`bg-card rounded-xl p-4 shadow-sm animate-fade-in-up stagger-${Math.min(i + 1, 5)} ${
-              addr.isDefault ? "border-2 border-primary" : "border border-border"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-primary" />
-                <span className="text-sm font-bold">{addr.name}</span>
-                {addr.isDefault && (
-                  <span className="text-[10px] font-bold bg-primary text-primary-foreground px-1.5 py-0.5 rounded">افتراضي</span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <button className="w-7 h-7 flex items-center justify-center text-muted-foreground active:scale-90">
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-                <button onClick={() => removeAddress(addr.id)} className="w-7 h-7 flex items-center justify-center text-destructive active:scale-90">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-            <p className="text-sm text-foreground mb-0.5">{addr.city}، {addr.detail}</p>
-            <p className="text-xs text-muted-foreground mb-1">📞 +967 {addr.phone}</p>
-            {(() => {
-              const z = deliveryZones.find((dz) => dz.city === addr.city);
-              return z ? (
-                <div className="flex items-center gap-2 mb-2 bg-primary/5 rounded-lg px-2 py-1.5">
-                  <Truck className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span className="text-[10px] text-muted-foreground">التوصيل: {z.estimatedDays} أيام • الرسوم: {format(z.fee)} • مجاني فوق {format(z.freeAbove)}</span>
-                </div>
-              ) : null;
-            })()}
-            {!addr.isDefault && (
-              <button
-                onClick={() => setDefault(addr.id)}
-                className="text-xs text-primary font-semibold flex items-center gap-1"
-              >
-                <Check className="w-3 h-3" /> تعيين كافتراضي
-              </button>
-            )}
-          </div>
-        ))}
-
         {addresses.length === 0 && !showForm && (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <MapPin className="w-12 h-12 text-muted-foreground/30 mb-3" />
-            <h3 className="text-base font-bold mb-1">لا توجد عناوين</h3>
-            <p className="text-sm text-muted-foreground mb-4">أضف عنوان توصيل لإتمام طلبك</p>
-            <button onClick={() => setShowForm(true)} className="bg-primary text-primary-foreground font-bold text-sm px-6 py-3 rounded-xl active:scale-[0.97] transition-transform">
-              إضافة عنوان
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+              <MapPin className="w-8 h-8 text-muted-foreground/40" />
+            </div>
+            <h3 className="text-lg font-bold mb-1">لا توجد عناوين محفوظة</h3>
+            <p className="text-sm text-muted-foreground mb-6">أضف عنوانك الأول لتسهيل وسرعة شحن طلباتك المستقبلية</p>
+            <button
+              onClick={() => setShowForm(true)}
+              className="bg-primary text-primary-foreground font-bold text-sm px-8 py-3.5 rounded-xl hover:bg-primary/90 transition-all shadow-md"
+            >
+              إضافة عنوان جديد
             </button>
           </div>
         )}

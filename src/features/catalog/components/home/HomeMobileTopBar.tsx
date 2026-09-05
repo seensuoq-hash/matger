@@ -1,0 +1,79 @@
+import { Search, Camera, ShoppingCart, Bell, GitCompare } from "lucide-react";
+
+interface HomeMobileTopBarProps {
+  compareCount: number;
+  cartCount: number;
+  onNavigate: (path: string) => void;
+}
+
+export const HomeMobileTopBar = ({
+  compareCount,
+  cartCount,
+  onNavigate,
+}: HomeMobileTopBarProps) => {
+  return (
+    <>
+      {/* Mobile Top Header */}
+      <header className="md:hidden bg-primary text-primary-foreground px-4 pt-3 pb-5 rounded-b-2xl animate-fade-in">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <span>🇸🇦</span>
+            <span>SAR</span>
+          </div>
+          <div className="flex items-center gap-3">
+            {compareCount > 0 && (
+              <button
+                onClick={() => onNavigate("/compare")}
+                className="relative active:scale-95 transition-transform"
+              >
+                <GitCompare className="w-5 h-5" />
+                <span className="absolute -top-1.5 -right-1.5 bg-warning text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center text-warning-foreground">
+                  {compareCount}
+                </span>
+              </button>
+            )}
+            <button
+              onClick={() => onNavigate("/notifications")}
+              className="relative active:scale-95 transition-transform"
+            >
+              <Bell className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => onNavigate("/cart")}
+              className="relative active:scale-95 transition-transform"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-destructive text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <div
+            className="flex-1 relative"
+            onClick={() => onNavigate("/search")}
+          >
+            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <div
+              className="w-full h-10 rounded-lg bg-card text-muted-foreground pr-9 pl-3 text-sm flex items-center cursor-pointer"
+              dir="rtl"
+            >
+              ادخل اسم القطعة او OEM / SKU
+            </div>
+          </div>
+          <button
+            onClick={() => onNavigate("/search")}
+            className="w-10 h-10 rounded-lg bg-primary-foreground/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+          >
+            <Camera className="w-5 h-5" />
+          </button>
+        </div>
+      </header>
+    </>
+  );
+};
+
+export default HomeMobileTopBar;

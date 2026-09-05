@@ -1,0 +1,97 @@
+import { ChevronLeft, Star } from "lucide-react";
+import type { Product } from "@/data/products";
+
+interface HomeRecommendedSectionProps {
+  products: Product[];
+  onNavigate: (path: string) => void;
+  onAddToCart: (item: Product) => void;
+}
+
+export const HomeRecommendedSection = ({
+  products,
+  onNavigate,
+  onAddToCart,
+}: HomeRecommendedSectionProps) => {
+  if (products.length === 0) return null;
+
+  return (
+    <section className="px-4 md:px-0 mb-6 md:mb-10 animate-fade-in-up stagger-4" dir="rtl">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-base md:text-xl font-bold text-foreground">منتجات مميزة ومختارة</h2>
+          <p className="hidden md:block text-xs text-muted-foreground mt-0.5">
+            أفضل القطع جودة ومطابقة مع ضمان شامل
+          </p>
+        </div>
+        <button
+          className="text-xs md:text-sm text-primary font-medium flex items-center gap-1 hover:underline"
+          onClick={() => onNavigate("/search")}
+        >
+          عرض المزيد <ChevronLeft className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible">
+        {products.map((item) => (
+          <div
+            key={item.id}
+            onClick={() => onNavigate(`/product/${item.id}`)}
+            className="bg-card rounded-xl border border-border/80 shadow-sm p-3.5 min-w-[170px] md:min-w-0 shrink-0 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-full h-28 md:h-40 bg-secondary rounded-lg flex items-center justify-center mb-3 relative overflow-hidden">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="h-24 md:h-32 object-contain transition-transform group-hover:scale-105"
+                />
+                {item.discount && (
+                  <span className="absolute top-2 right-2 text-[10px] md:text-xs bg-destructive text-destructive-foreground font-bold px-2 py-0.5 rounded">
+                    -{item.discount}%
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] text-muted-foreground block mb-1">
+                OEM: {item.oem || "معتمد"}
+              </span>
+              <h3 className="text-xs md:text-sm font-bold mb-1 leading-snug line-clamp-2 text-foreground">
+                {item.name}
+              </h3>
+              {item.rating > 0 && (
+                <div className="flex items-center gap-1 mb-2">
+                  <Star className="w-3.5 h-3.5 fill-warning text-warning" />
+                  <span className="text-xs font-medium">{item.rating}</span>
+                  <span className="text-[10px] text-muted-foreground">({item.reviews || 0})</span>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 border-t border-border/60">
+              {item.oldPrice && (
+                <div className="flex items-center gap-1.5 mb-1">
+                  <span className="text-[11px] text-muted-foreground line-through">
+                    SAR {item.oldPrice}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <span className="text-sm md:text-base font-black text-foreground">SAR {item.price}</span>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAddToCart(item);
+                  }}
+                  className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-all active:scale-95"
+                >
+                  أضف للسلة
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default HomeRecommendedSection;

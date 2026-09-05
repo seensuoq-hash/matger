@@ -1,1 +1,3 @@
-INSERT INTO public.user_roles (user_id, role) VALUES ('c301c7b3-8851-4d2c-9f6b-5fdfce965380', 'admin') ON CONFLICT DO NOTHING;
+-- NOTE: Admin role grant removed for security. Run manually after creating the admin user:
+-- INSERT INTO public.user_roles (user_id, role) VALUES ('<admin-uuid>', 'admin') ON CONFLICT DO NOTHING;
+-- Do NOT commit admin UUIDs to version control.

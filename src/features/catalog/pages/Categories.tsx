@@ -14,28 +14,59 @@ const Categories = () => {
 
   return (
     <AppLayout>
-      <header className="bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      {/* Mobile Header */}
+      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button onClick={() => navigate(-1)} className="active:scale-95 transition-transform"><ArrowRight className="w-5 h-5" /></button>
         <h1 className="text-base font-bold">الأقسام</h1>
         <div className="w-5" />
       </header>
-      <div className="px-4 py-3">
+
+      {/* Desktop Header */}
+      <div className="hidden md:flex items-center justify-between mb-6 pb-4 border-b border-border" dir="rtl">
+        <div>
+          <h1 className="text-2xl font-black text-foreground">جميع أقسام قطع الغيار</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">اختر القسم لتصفح كافة القطع والملحقات المتوافقة</p>
+        </div>
+        <div className="relative w-80">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full h-10 rounded-lg bg-card border border-border pr-9 pl-3 text-xs outline-none focus:border-primary"
+            placeholder="ابحث في أسماء الأقسام..."
+          />
+        </div>
+      </div>
+
+      {/* Mobile Search */}
+      <div className="md:hidden px-4 py-3">
         <div className="relative">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-card border border-border pr-9 pl-3 text-sm outline-none" placeholder="ابحث في الأقسام..." dir="rtl" />
         </div>
       </div>
+
       {isLoading ? (
-        <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+        <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : filtered.length === 0 ? (
         <AdminEmptyState title="لا توجد أقسام بعد" description="سيتم عرض الأقسام هنا فور إضافتها من لوحة التحكم" />
       ) : (
-        <div className="grid grid-cols-2 gap-3 px-4 pb-6" dir="rtl">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 px-4 md:px-0 pb-10" dir="rtl">
           {filtered.map((cat: any, i: number) => (
-            <button key={cat.id} onClick={() => navigate(`/search?category=${encodeURIComponent(cat.name)}`)} className={`bg-card rounded-xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-[0.97] transition-transform animate-fade-in-up stagger-${Math.min(i + 1, 5)}`}>
-              <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-3xl">{cat.icon || <Package className="w-8 h-8 text-muted-foreground" />}</div>
-              <span className="text-sm font-semibold">{cat.name}</span>
-              <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
+            <button
+              key={cat.id}
+              onClick={() => navigate(`/search?category=${encodeURIComponent(cat.name)}`)}
+              className={`bg-card border border-border rounded-xl p-5 flex flex-col items-center gap-3 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up stagger-${Math.min(i + 1, 5)}`}
+            >
+              <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-secondary flex items-center justify-center text-3xl md:text-4xl group-hover:scale-105 transition-transform">
+                {cat.icon || <Package className="w-8 h-8 text-muted-foreground" />}
+              </div>
+              <div className="text-center">
+                <span className="text-xs md:text-sm font-bold text-foreground block">{cat.name}</span>
+                <span className="text-[11px] text-muted-foreground flex items-center justify-center gap-0.5 mt-0.5 group-hover:text-primary transition-colors">
+                  تصفح القطع <ChevronLeft className="w-3 h-3" />
+                </span>
+              </div>
             </button>
           ))}
         </div>

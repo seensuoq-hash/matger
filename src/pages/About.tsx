@@ -40,58 +40,76 @@ const About = () => {
 
   return (
     <AppLayout>
-      <header className="bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      {/* Mobile Header */}
+      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button onClick={() => navigate(-1)} className="active:scale-95 transition-transform"><ArrowRight className="w-5 h-5" /></button>
-        <h1 className="text-base font-bold">عن التطبيق</h1>
+        <h1 className="text-base font-bold">عن المنصة</h1>
         <div className="w-5" />
       </header>
 
-      <div className="px-4 py-4 space-y-4" dir="rtl">
-        {/* App Info */}
-        <div className="bg-card rounded-xl p-4 shadow-sm text-center animate-fade-in-up stagger-1">
-          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-3">
-            <span className="text-2xl">🔧</span>
+      {/* Desktop Header */}
+      <div className="hidden md:flex items-center justify-between pb-6 border-b border-border mb-6" dir="rtl">
+        <div>
+          <h1 className="text-2xl font-black text-foreground">عن منصة أوتوبارتس هب</h1>
+          <p className="text-sm text-muted-foreground mt-1">المنصة الرائدة لتجارة وتوزيع قطع غيار السيارات الأصلية في الجمهورية اليمنية</p>
+        </div>
+        <button onClick={() => navigate(-1)} className="text-sm font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
+          <ArrowRight className="w-4 h-4" /> رجوع
+        </button>
+      </div>
+
+      <div className="space-y-6 max-w-5xl mx-auto" dir="rtl">
+        {/* App Hero Info */}
+        <div className="bg-card rounded-2xl md:rounded-3xl p-6 md:p-10 border border-border shadow-sm text-center animate-fade-in">
+          <div className="w-20 h-20 bg-primary/10 text-primary rounded-3xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
+            <span className="text-4xl">🔧</span>
           </div>
-          <h2 className="text-lg font-bold mb-1">قطع غيار اليمن</h2>
-          <p className="text-xs text-muted-foreground">الإصدار 1.0.0</p>
-          <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-            منصتك الأولى لقطع غيار السيارات في اليمن. نوفر لك قطع أصلية وبديلة بجودة عالية مع توصيل سريع لجميع المحافظات.
+          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-1">AutoParts Hub — قطع غيار السيارات اليمن</h2>
+          <p className="text-xs font-bold text-primary mb-3">الإصدار المعتمد 2.4.0</p>
+          <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            منصتك المتكاملة والموثوقة لشراء وتوريد قطع غيار السيارات الأصلية والمعتمدة. نربطك مباشرة بأكبر المستودعات والوكلاء في اليمن ودول الخليج، مع توفير ضمان استبدال وشحن سريع لجميع المحافظات اليمنية.
           </p>
         </div>
 
-        {/* Policies */}
-        {policies.map((policy, i) => (
-          <div key={policy.title} className={`bg-card rounded-xl p-4 shadow-sm animate-fade-in-up stagger-${Math.min(i + 2, 5)}`}>
-            <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
-              <policy.icon className="w-4 h-4 text-primary" />
-              {policy.title}
-            </h3>
-            <ul className="space-y-2">
-              {policy.items.map((item) => (
-                <li key={item} className="text-sm text-muted-foreground flex items-start gap-2">
-                  <span className="text-primary mt-1">•</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {/* Policies in 3 columns on desktop */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {policies.map((policy, i) => (
+            <div key={policy.title} className="bg-card rounded-2xl p-6 border border-border shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 className="text-base font-bold text-foreground flex items-center gap-2.5 mb-4 pb-3 border-b border-border">
+                  <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                    <policy.icon className="w-4 h-4" />
+                  </div>
+                  {policy.title}
+                </h3>
+                <ul className="space-y-2.5">
+                  {policy.items.map((item) => (
+                    <li key={item} className="text-xs md:text-sm text-muted-foreground flex items-start gap-2 leading-relaxed">
+                      <span className="text-primary font-black mt-0.5">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
 
-        {/* Contact */}
-        <div className="bg-card rounded-xl p-4 shadow-sm animate-fade-in-up stagger-5">
-          <h3 className="text-sm font-bold mb-3">تواصل معنا</h3>
-          <div className="space-y-3">
-            <a href="tel:+967771234567" className="flex items-center gap-3 text-sm">
-              <Phone className="w-4 h-4 text-primary" />
-              <span>+967 77 123 4567</span>
+        {/* Contact Info Card */}
+        <div className="bg-muted/30 rounded-2xl md:rounded-3xl p-6 md:p-8 border border-border shadow-sm">
+          <h3 className="text-base font-bold text-foreground mb-4 pb-2 border-b border-border">قنوات التواصل وخدمة العملاء</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="tel:+967771234567" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Phone className="w-5 h-5" /></div>
+              <div><p className="text-xs text-muted-foreground">خدمة الاتصال المباشر</p><p className="text-sm font-bold font-mono text-foreground mt-0.5">+967 77 123 4567</p></div>
             </a>
-            <a href="mailto:support@yemenparts.com" className="flex items-center gap-3 text-sm">
-              <Mail className="w-4 h-4 text-primary" />
-              <span>support@yemenparts.com</span>
+            <a href="mailto:support@yemenparts.com" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Mail className="w-5 h-5" /></div>
+              <div><p className="text-xs text-muted-foreground">البريد الإلكتروني</p><p className="text-sm font-bold text-foreground mt-0.5">support@autopartshub.ye</p></div>
             </a>
-            <div className="flex items-center gap-3 text-sm">
-              <MapPin className="w-4 h-4 text-primary" />
-              <span>صنعاء، شارع الستين</span>
+            <div className="bg-card p-4 rounded-xl border border-border flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><MapPin className="w-5 h-5" /></div>
+              <div><p className="text-xs text-muted-foreground">المقر الرئيسي</p><p className="text-sm font-bold text-foreground mt-0.5">صنعاء، شارع الستين الغربي</p></div>
             </div>
           </div>
         </div>

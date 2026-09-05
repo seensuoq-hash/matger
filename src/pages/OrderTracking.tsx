@@ -1,106 +1,184 @@
-import { ArrowRight, Package, CheckCircle, Truck, MapPin, Phone, MessageCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Truck, Search, Loader2, AlertCircle } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useOrders } from "@/hooks/useSupabaseQuery";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { OrderTimelineCard } from "@/features/orders/components/OrderTimelineCard";
+import { OrderDetailsCard } from "@/features/orders/components/OrderDetailsCard";
+import { RecentOrdersTrackingGrid } from "@/features/orders/components/RecentOrdersTrackingGrid";
 
-const steps = [
-  { label: "تم تأكيد الطلب", time: "اليوم 10:30 ص", done: true, icon: CheckCircle },
-  { label: "قيد التجهيز", time: "اليوم 11:15 ص", done: true, icon: Package },
-  { label: "تم الشحن", time: "اليوم 2:00 م", done: true, icon: Truck },
-  { label: "في الطريق إليك", time: "متوقع غداً", done: false, icon: Truck },
-  { label: "تم التوصيل", time: "", done: false, icon: MapPin },
-];
-
-const OrderTracking = () => {
+const OrderTracking: React.FC = () => {
   const navigate = useNavigate();
+  const { id: urlId } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const { data: userOrders } = useOrders();
+
+  const [searchInput, setSearchInput] = useState("");
+  const [activeTrackingCode, setActiveTrackingCode] = useState<string | null>(urlId || null);
+  const [order, setOrder] = useState<any>(null);
+  const [timeline, setTimeline] = useState<any[]>([]);
+  const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(Boolean(urlId));
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (urlId) {
+      setActiveTrackingCode(urlId);
+    }
+  }, [urlId]);
+
+  useEffect(() => {
+    if (!activeTrackingCode) {
+      setOrder(null);
+      setTimeline([]);
+      setItems([]);
+      setLoading(false);
+      setNotFound(false);
+      return;
+    }
+
+    let mounted = true;
+    setLoading(true);
+    setNotFound(false);
+
+    // Call public get_order_tracking RPC
+    (supabase.rpc as any)("get_order_tracking", { p_tracking_code: activeTrackingCode.trim() })
+      .then(({ data, error }: any) => {
+        if (!mounted) return;
+        if (error || !data || !data.order) {
+          setOrder(null);
+          setTimeline([]);
+          setItems([]);
+          setNotFound(true);
+        } else {
+          setOrder(data.order);
+          setTimeline(data.timeline ?? []);
+          setItems(data.items ?? []);
+          setNotFound(false);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (mounted) {
+          setOrder(null);
+          setNotFound(true);
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [activeTrackingCode]);
+
+  const handleSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!searchInput.trim()) return;
+    setActiveTrackingCode(searchInput.trim());
+  };
 
   return (
     <AppLayout>
-      <header className="bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="active:scale-95 transition-transform">
-          <ArrowRight className="w-5 h-5" />
-        </button>
-        <h1 className="text-base font-bold">تتبع الطلب</h1>
-        <div className="w-5" />
-      </header>
-
-      <div className="px-4 py-4" dir="rtl">
-        {/* Order Info */}
-        <div className="bg-card rounded-xl p-4 shadow-sm mb-4 animate-fade-in-up stagger-1">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-bold">الطلب #514892</span>
-            <span className="text-xs font-bold text-warning bg-warning/10 px-2 py-0.5 rounded-full">● في الطريق</span>
+      <div className="max-w-4xl mx-auto px-4 py-6" dir="rtl">
+        {/* Breadcrumb / Top Bar */}
+        <div className="flex items-center justify-between pb-6 border-b border-border mb-6">
+          <div>
+            <h1 className="text-2xl font-black text-foreground">تتبع مسار الشحنة</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              متابعة حالة الطلبات ومسار الشحن والتوصيل لحظة بلحظة
+            </p>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">التوصيل المتوقع</span>
-            <span className="font-semibold">غداً 28 مارس</span>
-          </div>
+          {order && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setActiveTrackingCode(null);
+                setOrder(null);
+                setNotFound(false);
+                navigate("/order-tracking");
+              }}
+              className="gap-2 text-xs font-bold"
+            >
+              <Search className="w-3.5 h-3.5" />
+              تتبع طلب آخر
+            </Button>
+          )}
         </div>
 
-        {/* Map Placeholder */}
-        <div className="bg-card rounded-xl overflow-hidden shadow-sm mb-4 animate-fade-in-up stagger-2">
-          <div className="h-40 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center relative">
-            <div className="absolute inset-0 opacity-10" style={{
-              backgroundImage: "radial-gradient(circle, hsl(var(--primary)) 1px, transparent 1px)",
-              backgroundSize: "20px 20px"
-            }} />
-            <div className="text-center z-10">
-              <Truck className="w-10 h-10 text-primary mx-auto mb-2" />
-              <p className="text-xs font-semibold text-primary">الشحنة في الطريق</p>
-              <p className="text-[10px] text-muted-foreground">صنعاء ← شارع الستين</p>
+        {/* Tracking Search Box */}
+        <div className="bg-card border border-border/70 rounded-2xl p-6 shadow-sm mb-8">
+          <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="أدخل رقم الطلب (مثال: ORD-123456 أو معرف الطلب)..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="pr-10 h-12 rounded-xl text-sm"
+              />
             </div>
-          </div>
+            <Button
+              type="submit"
+              disabled={loading || !searchInput.trim()}
+              className="h-12 px-6 rounded-xl font-bold gap-2"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Truck className="w-4 h-4" />}
+              تتبع الشحنة
+            </Button>
+          </form>
         </div>
 
-        {/* Timeline */}
-        <div className="bg-card rounded-xl p-4 shadow-sm mb-4 animate-fade-in-up stagger-3">
-          <h3 className="text-sm font-bold mb-4">مراحل الطلب</h3>
-          <div className="space-y-0">
-            {steps.map((step, i) => {
-              const Icon = step.icon;
-              const isLast = i === steps.length - 1;
-              return (
-                <div key={i} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                      step.done ? "bg-success" : "bg-muted"
-                    }`}>
-                      <Icon className={`w-4 h-4 ${step.done ? "text-success-foreground" : "text-muted-foreground"}`} />
-                    </div>
-                    {!isLast && (
-                      <div className={`w-0.5 h-8 ${step.done ? "bg-success" : "bg-muted"}`} />
-                    )}
-                  </div>
-                  <div className="pb-6">
-                    <p className={`text-sm font-bold ${step.done ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
-                    {step.time && <p className="text-xs text-muted-foreground">{step.time}</p>}
-                  </div>
-                </div>
-              );
-            })}
+        {/* Loading Spinner */}
+        {loading && (
+          <div className="flex flex-col items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
+            <p className="text-sm text-muted-foreground">جاري جلب تفاصيل الشحنة...</p>
           </div>
-        </div>
+        )}
 
-        {/* Driver Info */}
-        <div className="bg-card rounded-xl p-4 shadow-sm mb-4 animate-fade-in-up stagger-4">
-          <h3 className="text-sm font-bold mb-3">مندوب التوصيل</h3>
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-              <Truck className="w-6 h-6 text-primary" />
+        {/* Not Found State */}
+        {!loading && notFound && (
+          <div className="text-center py-16 bg-card rounded-2xl border border-border/60 p-6 shadow-sm mb-8">
+            <AlertCircle className="w-12 h-12 text-destructive/50 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-foreground">لم يتم العثور على الطلب</h3>
+            <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
+              يرجى التحقق من صحة رقم الطلب المدخل والمحاولة مرة أخرى، أو التواصل مع خدمة العملاء للمساعدة.
+            </p>
+          </div>
+        )}
+
+        {/* Active Order Tracking Result */}
+        {!loading && order && (
+          <div className="grid md:grid-cols-12 gap-8 items-start mb-10">
+            {/* Timeline Column */}
+            <div className="md:col-span-6 space-y-4">
+              <OrderTimelineCard
+                orderStatus={order.status}
+                timeline={timeline}
+                orderCreatedAt={order.created_at}
+              />
             </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold">أحمد العمري</p>
-              <p className="text-xs text-muted-foreground">سائق توصيل • تقييم 4.9 ⭐</p>
-            </div>
-            <div className="flex gap-2">
-              <button className="w-10 h-10 bg-success/10 rounded-full flex items-center justify-center active:scale-95 transition-transform">
-                <Phone className="w-4 h-4 text-success" />
-              </button>
-              <button className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center active:scale-95 transition-transform">
-                <MessageCircle className="w-4 h-4 text-primary" />
-              </button>
+
+            {/* Order Details Column */}
+            <div className="md:col-span-6 space-y-4">
+              <OrderDetailsCard order={order} items={items} />
             </div>
           </div>
-        </div>
+        )}
+
+        {/* If user is logged in, show their recent orders for quick tracking */}
+        {user && userOrders && userOrders.length > 0 && (
+          <RecentOrdersTrackingGrid
+            orders={userOrders}
+            onSelectOrder={(code) => setActiveTrackingCode(code)}
+            onViewAllOrders={() => navigate("/orders")}
+          />
+        )}
       </div>
     </AppLayout>
   );
