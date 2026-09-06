@@ -1,74 +1,94 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2, Volume2, ShoppingBag, ArrowLeftRight, AlertCircle, RotateCcw, UserPlus, BarChart2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { NotificationSettingsState } from "../../hooks/useAdminSettingsManager";
 
 const items = [
-  { key: "newOrder", label: "طلب جديد", desc: "إشعار عند استلام طلب جديد" },
-  { key: "bankTransfer", label: "تحويل بنكي", desc: "إشعار عند رفع إيصال تحويل" },
-  { key: "outOfStock", label: "نفاد المخزون", desc: "تنبيه عند نفاد مخزون منتج" },
-  { key: "returnRequest", label: "طلب إرجاع", desc: "إشعار عند طلب إرجاع جديد" },
-  { key: "newCustomer", label: "عميل جديد", desc: "تنبيه عند تسجيل عميل جديد" },
-  { key: "dailySummary", label: "ملخص يومي", desc: "ملخص يومي بأداء المتجر" },
-  { key: "sound", label: "صوت الإشعارات", desc: "تشغيل صوت عند إشعار جديد" },
+  { key: "newOrder", label: "طلب جديد", desc: "تنبيه فوري عند قيام عميل بإنشاء طلب شراء جديد", icon: ShoppingBag },
+  { key: "bankTransfer", label: "تحويل بنكي / صرافة", desc: "إشعار عند قيام العميل برفع إيصال تحويل مالي", icon: ArrowLeftRight },
+  { key: "outOfStock", label: "تنبيهات نفاد المخزون", desc: "تنبيه عند وصول كمية قطعة غيار إلى الحد الأدنى أو نفادها", icon: AlertCircle },
+  { key: "returnRequest", label: "طلبات الإرجاع والاستبدال", desc: "إشعار عند تقديم طلب إرجاع قطعة من قبل العميل", icon: RotateCcw },
+  { key: "newCustomer", label: "تسجيل عميل جديد", desc: "تنبيه عند انضمام عميل أو ورشة أو جهة جديدة", icon: UserPlus },
+  { key: "dailySummary", label: "التقرير والملخص اليومي", desc: "ملخص مسائي بالمبيعات وإجمالي الأرباح والطلبات", icon: BarChart2 },
+  { key: "sound", label: "صوت التنبيهات", desc: "تشغيل نغمة صوتية عند وصول إشعار جديد في لوحة التحكم", icon: Volume2 },
 ] as const;
 
 interface Props {
-  settings: Record<string, boolean>;
-  setSettings: React.Dispatch<React.SetStateAction<any>>;
+  settings: NotificationSettingsState;
+  setSettings: React.Dispatch<React.SetStateAction<NotificationSettingsState>>;
 }
 
-const NotificationSettings = ({ settings, setSettings }: Props) => {
+export const NotificationSettings = ({ settings, setSettings }: Props) => {
   const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  const handleToggle = async (key: keyof NotificationSettingsState, value: boolean, label: string) => {
+    const updated = { ...settings, [key]: value };
+    setSettings(updated);
+    setSavingKey(key);
+    try {
+      const { error } = await supabase
+        .from("store_settings")
+        .upsert(
+          { key: "notification_settings", value: updated },
+          { onConflict: "key" }
+        );
+      if (error) throw error;
+      toast.success(`تم ${value ? "تفعيل" : "تعطيل"} ${label}`);
+    } catch (err: any) {
+      toast.error(err?.message || "فشل حفظ إعداد الإشعار");
+      setSettings(settings);
+    } finally {
+      setSavingKey(null);
+    }
+  };
 
   return (
     <Card>
-      <CardHeader className="pb-2 px-4 pt-4">
-        <CardTitle className="text-xs font-semibold flex items-center gap-1.5">
-          <Bell className="h-3.5 w-3.5" /> الإشعارات
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2 px-4 pb-4">
-        {items.map((item) => (
-          <div key={item.key} className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50">
-            <div>
-              <p className="text-xs font-medium text-foreground">{item.label}</p>
-              <p className="text-[10px] text-muted-foreground">{item.desc}</p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {savingKey === item.key && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
-              <Switch
-                className="scale-90"
-                checked={!!settings[item.key]}
-                disabled={savingKey === item.key}
-                onCheckedChange={async (v) => {
-                  const updated = { ...settings, [item.key]: v };
-                  setSettings(updated);
-                  setSavingKey(item.key);
-                  try {
-                    const { error } = await supabase
-                      .from("store_settings")
-                      .upsert(
-                        { key: "notification_settings", value: updated },
-                        { onConflict: "key" }
-                      );
-                    if (error) throw error;
-                    toast.success(`تم ${v ? "تفعيل" : "تعطيل"} ${item.label}`);
-                  } catch (err) {
-                    const message = err instanceof Error ? err.message : "فشل الحفظ";
-                    toast.error(message);
-                    // Revert the change
-                    setSettings(settings);
-                  } finally {
-                    setSavingKey(null);
-                  }
-                }}
-              />
-            </div>
+      <CardHeader className="pb-3 px-4 pt-4 border-b border-border/50">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-md bg-primary/10 text-primary">
+            <Bell className="h-4 w-4" />
           </div>
-        ))}
+          <div>
+            <CardTitle className="text-sm font-semibold">تفضيلات الإشعارات والتنبيهات</CardTitle>
+            <CardDescription className="text-xs">
+              تحديد التنبيهات والأحداث التي ترغب في استلام إشعارات فورية عنها
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-2 px-4 pt-4 pb-4">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.key}
+              className="flex items-center justify-between p-3 rounded-lg border border-border/60 bg-muted/40 hover:bg-muted/60 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-1.5 rounded-md bg-background border border-border/50 text-muted-foreground">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-foreground">{item.label}</p>
+                  <p className="text-[11px] text-muted-foreground">{item.desc}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {savingKey === item.key && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+                <Switch
+                  className="scale-90"
+                  checked={!!settings[item.key as keyof NotificationSettingsState]}
+                  disabled={savingKey === item.key}
+                  onCheckedChange={(v) => handleToggle(item.key as keyof NotificationSettingsState, v, item.label)}
+                />
+              </div>
+            </div>
+          );
+        })}
       </CardContent>
     </Card>
   );

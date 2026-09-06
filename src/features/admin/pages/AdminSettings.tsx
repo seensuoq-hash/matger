@@ -1,53 +1,196 @@
-import { useState } from "react";
 import AdminLayout from "../components/AdminLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import StoreSettings from "../components/settings/StoreSettings";
-import NotificationSettings from "../components/settings/NotificationSettings";
-import PaymentSettings from "../components/settings/PaymentSettings";
-import SecuritySettings from "../components/settings/SecuritySettings";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Store,
+  CreditCard,
+  Truck,
+  Receipt,
+  Bell,
+  Shield,
+  FileText,
+  Wrench,
+  RefreshCw,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAdminSettingsManager } from "../hooks/useAdminSettingsManager";
 
-const AdminSettings = () => {
-  const [storeInfo, setStoreInfo] = useState({
-    name: "مؤسسة قطع غيار اليمن", shortName: "قطع اليمن",
-    phone: "771000000", whatsapp: "771000000",
-    email: "info@yemenparts.com", city: "صنعاء",
-    address: "شارع الزبيري، بجوار بنك التسليف",
-    description: "متجر متخصص في بيع قطع غيار السيارات الأصلية والبديلة في اليمن.",
-    hours: "8:00 صباحاً - 10:00 مساءً", language: "ar",
-  });
-  const [socials, setSocials] = useState<Record<string, string>>({ facebook: "", instagram: "", twitter: "", tiktok: "" });
-  const [notifSettings, setNotifSettings] = useState({ newOrder: true, bankTransfer: true, outOfStock: true, returnRequest: true, newCustomer: false, dailySummary: false, sound: true });
-  const [paymentSettings, setPaymentSettings] = useState({ cod: true, exchange: true, exchangeAccount: true, deferred: false, confirmTimeout: "24", defaultCurrency: "SAR" });
-  const [securitySettings, setSecuritySettings] = useState({ autoLogout: true, loginNotify: true, blockFailed: false });
-  const [taxSettings, setTaxSettings] = useState({ enabled: false, rate: "0", taxNumber: "", inclusive: true });
-  const [policies, setPolicies] = useState({
-    returns: "يحق للعميل إرجاع المنتج خلال 7 أيام بشرط الحالة الأصلية مع الإيصال.",
-    warranty: "جميع المنتجات الأصلية مضمونة لسنة ضد عيوب التصنيع.",
-    wholesale: "الحد الأدنى 5,000 ر.س. الدفع خلال 30 يوم.",
-    government: "يشترط خطاب رسمي مختوم. الأسعار حسب العقود.",
-  });
+// Tab Components
+import StoreSettings from "../components/settings/StoreSettings";
+import PaymentSettings from "../components/settings/PaymentSettings";
+import ShippingSettings from "../components/settings/ShippingSettings";
+import TaxSettings from "../components/settings/TaxSettings";
+import NotificationSettings from "../components/settings/NotificationSettings";
+import SecuritySettings from "../components/settings/SecuritySettings";
+import PoliciesSettings from "../components/settings/PoliciesSettings";
+import MaintenanceSettings from "../components/settings/MaintenanceSettings";
+
+const tabsConfig = [
+  { value: "store", label: "المتجر", icon: Store },
+  { value: "payment", label: "الدفع والصرافة", icon: CreditCard },
+  { value: "shipping", label: "الشحن والتوصيل", icon: Truck },
+  { value: "tax", label: "الضرائب والفوترة", icon: Receipt },
+  { value: "notifications", label: "الإشعارات", icon: Bell },
+  { value: "security", label: "الأمان والحساب", icon: Shield },
+  { value: "policies", label: "السياسات والشروط", icon: FileText },
+  { value: "maintenance", label: "الصيانة والنسخ", icon: Wrench },
+] as const;
+
+export const AdminSettings = () => {
+  const {
+    isLoading,
+    refetch,
+    // States & Setters
+    storeInfo,
+    setStoreInfo,
+    socials,
+    setSocials,
+    paymentSettings,
+    setPaymentSettings,
+    shippingSettings,
+    setShippingSettings,
+    taxSettings,
+    setTaxSettings,
+    notifSettings,
+    setNotifSettings,
+    securitySettings,
+    setSecuritySettings,
+    policies,
+    setPolicies,
+    maintenance,
+    setMaintenance,
+    // Actions
+    saveSetting,
+    exportSettingsJson,
+  } = useAdminSettingsManager();
 
   return (
     <AdminLayout>
       <div className="space-y-4">
-        <div>
-          <h1 className="text-lg font-bold text-foreground">الإعدادات</h1>
-          <p className="text-[11px] text-muted-foreground">إعدادات المتجر والنظام</p>
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border/40">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+              إعدادات النظام والمتجر
+            </h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              إدارة الهوية التجارية، بوابات الدفع، الشحن، الضرائب وسياسات المتجر
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              className="h-8 text-xs gap-1.5"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              تحديث الإعدادات
+            </Button>
+          </div>
         </div>
 
-        <Tabs defaultValue="store" className="space-y-3">
-          <TabsList className="w-full grid grid-cols-4 h-8">
-            <TabsTrigger value="store" className="text-[10px]">🏪 المتجر</TabsTrigger>
-            <TabsTrigger value="notifications" className="text-[10px]">🔔 إشعارات</TabsTrigger>
-            <TabsTrigger value="payment" className="text-[10px]">💳 الدفع</TabsTrigger>
-            <TabsTrigger value="security" className="text-[10px]">🔐 أمان</TabsTrigger>
-          </TabsList>
+        {/* Loading state skeleton */}
+        {isLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+          </div>
+        ) : (
+          <Tabs defaultValue="store" className="space-y-4">
+            {/* Scrollable Tabs List */}
+            <div className="w-full overflow-x-auto pb-1 scrollbar-none">
+              <TabsList className="h-9 p-1 inline-flex w-auto min-w-full justify-start sm:justify-center gap-1 bg-muted/70">
+                {tabsConfig.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <TabsTrigger
+                      key={tab.value}
+                      value={tab.value}
+                      className="text-xs py-1.5 px-3 flex items-center gap-1.5 data-[state=active]:shadow-sm"
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{tab.label}</span>
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+            </div>
 
-          <TabsContent value="store"><StoreSettings storeInfo={storeInfo} setStoreInfo={setStoreInfo} socials={socials} setSocials={setSocials} /></TabsContent>
-          <TabsContent value="notifications"><NotificationSettings settings={notifSettings} setSettings={setNotifSettings} /></TabsContent>
-          <TabsContent value="payment"><PaymentSettings settings={paymentSettings} setSettings={setPaymentSettings} /></TabsContent>
-          <TabsContent value="security"><SecuritySettings securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} taxSettings={taxSettings} setTaxSettings={setTaxSettings} policies={policies} setPolicies={setPolicies} /></TabsContent>
-        </Tabs>
+            {/* Tab 1: Store Settings */}
+            <TabsContent value="store" className="mt-0 space-y-4 focus-visible:outline-none">
+              <StoreSettings
+                storeInfo={storeInfo}
+                setStoreInfo={setStoreInfo}
+                socials={socials as Record<string, string>}
+                setSocials={setSocials as React.Dispatch<React.SetStateAction<Record<string, string>>>}
+              />
+            </TabsContent>
+
+            {/* Tab 2: Payment & Exchange Accounts */}
+            <TabsContent value="payment" className="mt-0 space-y-4 focus-visible:outline-none">
+              <PaymentSettings
+                settings={paymentSettings}
+                setSettings={setPaymentSettings}
+                onSave={(val) => saveSetting("payment_settings", val, "إعدادات الدفع وحسابات الصرافة")}
+              />
+            </TabsContent>
+
+            {/* Tab 3: Shipping & Delivery */}
+            <TabsContent value="shipping" className="mt-0 space-y-4 focus-visible:outline-none">
+              <ShippingSettings
+                settings={shippingSettings}
+                setSettings={setShippingSettings}
+                onSave={(val) => saveSetting("shipping_settings", val, "إعدادات الشحن والتوصيل")}
+              />
+            </TabsContent>
+
+            {/* Tab 4: Tax & Invoicing */}
+            <TabsContent value="tax" className="mt-0 space-y-4 focus-visible:outline-none">
+              <TaxSettings
+                settings={taxSettings}
+                setSettings={setTaxSettings}
+                onSave={(val) => saveSetting("tax_settings", val, "إعدادات الضرائب")}
+              />
+            </TabsContent>
+
+            {/* Tab 5: Notifications */}
+            <TabsContent value="notifications" className="mt-0 space-y-4 focus-visible:outline-none">
+              <NotificationSettings
+                settings={notifSettings}
+                setSettings={setNotifSettings}
+              />
+            </TabsContent>
+
+            {/* Tab 6: Security & Access */}
+            <TabsContent value="security" className="mt-0 space-y-4 focus-visible:outline-none">
+              <SecuritySettings
+                settings={securitySettings}
+                setSettings={setSecuritySettings}
+                onSave={(val) => saveSetting("security_settings", val, "سياسات الأمان")}
+              />
+            </TabsContent>
+
+            {/* Tab 7: Policies & Terms */}
+            <TabsContent value="policies" className="mt-0 space-y-4 focus-visible:outline-none">
+              <PoliciesSettings
+                policies={policies}
+                setPolicies={setPolicies}
+                onSave={(val) => saveSetting("policies", val, "السياسات والشروط")}
+              />
+            </TabsContent>
+
+            {/* Tab 8: Maintenance & Backup */}
+            <TabsContent value="maintenance" className="mt-0 space-y-4 focus-visible:outline-none">
+              <MaintenanceSettings
+                settings={maintenance}
+                setSettings={setMaintenance}
+                onSave={(val) => saveSetting("maintenance_mode", val, "وضع الصيانة")}
+                onExportJson={exportSettingsJson}
+              />
+            </TabsContent>
+          </Tabs>
+        )}
       </div>
     </AdminLayout>
   );
