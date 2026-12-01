@@ -84,7 +84,7 @@ export const WishlistGridTable = ({
         exportValue: (item) => Number(item.price).toFixed(2),
         cell: (item) => (
           <span className="font-mono font-bold text-xs text-primary">
-            SAR {Number(item.price).toFixed(2)}
+            {Number(item.price)} ر.س
           </span>
         ),
       },

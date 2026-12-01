@@ -51,7 +51,7 @@ export const HomeRecommendedSection = ({
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-muted-foreground block mb-1">
+              <span className="text-xs text-muted-foreground block mb-1">
                 OEM: {item.oem || "معتمد"}
               </span>
               <h3 className="text-xs md:text-sm font-bold mb-1 leading-snug line-clamp-2 text-foreground">
@@ -70,12 +70,12 @@ export const HomeRecommendedSection = ({
               {item.oldPrice && (
                 <div className="flex items-center gap-1.5 mb-1">
                   <span className="text-[11px] text-muted-foreground line-through">
-                    SAR {item.oldPrice}
+                    {item.oldPrice} ر.س
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <span className="text-sm md:text-base font-black text-foreground">SAR {item.price}</span>
+                <span className="text-sm md:text-base font-black text-foreground">{item.price} ر.س</span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();

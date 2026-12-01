@@ -55,7 +55,7 @@ export const WishlistCard = ({
 
       <div className="pt-3 border-t border-border/60 flex items-center justify-between">
         <span className="text-base font-black text-foreground">
-          SAR {Number(item.price).toFixed(2)}
+          {Number(item.price)} ر.س
         </span>
         <button
           onClick={() => onAddToCart(item)}

@@ -55,7 +55,7 @@ const ProductSuggestions = ({ currentProductId, title = "عملاء اشتروا
             </div>
 
             <div className="flex items-center justify-between pt-1 border-t border-border/60">
-              <span className="text-xs md:text-sm font-black text-foreground">SAR {item.price}</span>
+              <span className="text-xs md:text-sm font-black text-foreground">{item.price} ر.س</span>
               <button
                 onClick={(e) => { e.stopPropagation(); addItem(item); toast.success("تمت الإضافة"); }}
                 className="bg-primary text-primary-foreground text-[10px] md:text-xs font-bold px-3 py-1 rounded-lg hover:bg-primary/90 transition-all"

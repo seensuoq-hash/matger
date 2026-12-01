@@ -132,7 +132,7 @@ const ProductDetail: React.FC = () => {
     <AppLayout>
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-4 h-[var(--nav-height)] bg-card border-b border-border sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="p-1 active:scale-95 transition-transform">
+        <button onClick={() => navigate(-1)} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
           <ArrowRight className="w-5 h-5" />
         </button>
         <p className="text-sm text-muted-foreground truncate max-w-[200px]" dir="rtl">
@@ -141,16 +141,16 @@ const ProductDetail: React.FC = () => {
         <div className="flex items-center gap-2">
           <ShareButton
             title={product.name}
-            text={`${product.name} - SAR ${product.price} | OEM: ${product.oem}`}
+            text={`${product.name} - ${product.price} ر.س | OEM: ${product.oem}`}
           />
-          <button onClick={handleToggleFavorite} className="active:scale-95 transition-transform">
+          <button onClick={handleToggleFavorite} aria-label="إضافة إلى المفضلة" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
             <Heart
               className={`w-5 h-5 ${
                 isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"
               }`}
             />
           </button>
-          <button onClick={() => navigate("/cart")} className="relative active:scale-95 transition-transform">
+          <button onClick={() => navigate("/cart")} aria-label="سلة المشتريات" className="relative p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
             <ShoppingCart className="w-5 h-5 text-foreground" />
             {totalItems > 0 && (
               <span className="absolute -top-1.5 -right-1.5 bg-destructive text-primary-foreground text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">

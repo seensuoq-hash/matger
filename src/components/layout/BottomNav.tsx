@@ -17,7 +17,7 @@ const BottomNav = () => (
         to={to}
         end={to === "/"}
         className={({ isActive }) =>
-          `flex flex-col items-center gap-0.5 text-[11px] font-medium transition-colors relative ${
+          `flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-xs font-medium transition-colors relative ${
             isActive ? "text-primary" : "text-muted-foreground"
           }`
         }

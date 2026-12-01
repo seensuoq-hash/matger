@@ -27,7 +27,7 @@ export const HomeQuickActions = ({ onNavigate }: HomeQuickActionsProps) => {
             <Icon className="w-5 h-5" />
           </div>
           <div className="text-center md:text-right">
-            <span className="text-[11px] md:text-sm font-semibold text-foreground block">{label}</span>
+            <span className="text-xs md:text-sm font-semibold text-foreground block">{label}</span>
             <span className="hidden md:block text-xs text-muted-foreground mt-0.5">{desc}</span>
           </div>
         </button>
