@@ -87,7 +87,7 @@ export const QuoteHistoryTable: React.FC<QuoteHistoryTableProps> = ({ quotes, lo
         cell: (row) =>
           row.quoted_price ? (
             <span className="font-mono font-black text-primary text-xs">
-              SAR {Number(row.quoted_price).toFixed(2)}
+              {Number(row.quoted_price)} ر.س
             </span>
           ) : (
             <span className="text-[11px] text-muted-foreground italic">قيد التسعير...</span>

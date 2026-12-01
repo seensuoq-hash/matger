@@ -135,10 +135,10 @@ const VehicleSelect = () => {
     <AppLayout>
       {/* Mobile Header */}
       <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
-        <button onClick={handleBack} className="active:scale-95 transition-transform">
+        <button onClick={handleBack} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
           <ArrowRight className="w-5 h-5" />
         </button>
-        <h1 className="text-base font-bold">اختيار المركبة</h1>
+        <p className="text-base font-bold">اختيار المركبة</p>
         <div className="w-5" />
       </header>
 

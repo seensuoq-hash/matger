@@ -22,7 +22,15 @@ const Index = () => {
   const { data: dbCategories, isLoading: catsLoading } = useCategories();
 
   const products = (dbProducts || []).map(mapDbProduct);
-  const categories = (dbCategories || []).filter((c: any) => c.parent_id === null && c.active).slice(0, 6);
+  const categories = (dbCategories || [])
+    .filter((c: any) => c.parent_id === null && c.active)
+    .filter((c: any) => {
+      // hide empty categories: count products in this category or its children
+      const ids = new Set<string>([c.id]);
+      (dbCategories || []).forEach((ch: any) => { if (ch.parent_id === c.id) ids.add(ch.id); });
+      return products.some((p) => p.category_id && ids.has(p.category_id));
+    })
+    .slice(0, 6);
   const recommended = products.filter((p) => p.discount).slice(0, 4);
   const deals = products.filter((p) => p.discount && p.discount >= 15).slice(0, 2);
 

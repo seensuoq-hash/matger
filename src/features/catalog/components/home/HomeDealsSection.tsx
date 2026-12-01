@@ -10,7 +10,7 @@ export const HomeDealsSection = ({ deals, onNavigate }: HomeDealsSectionProps) =
   if (deals.length === 0) return null;
 
   return (
-    <section className="px-4 md:px-0 mb-8 animate-fade-in-up stagger-5" dir="rtl">
+    <section className="px-4 md:px-0 mb-6 md:mb-10 animate-fade-in-up stagger-5" dir="rtl">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-base md:text-xl font-bold text-foreground">أفضل العروض الحالية</h2>
@@ -37,9 +37,9 @@ export const HomeDealsSection = ({ deals, onNavigate }: HomeDealsSectionProps) =
             </div>
             <div className="flex-1 min-w-0">
               <h4 className="text-xs md:text-sm font-bold truncate mb-1">{item.name}</h4>
-              <p className="text-base font-black text-primary mb-0.5">SAR {item.price}</p>
+              <p className="text-base font-black text-primary mb-0.5">{item.price} ر.س</p>
               {item.oldPrice && (
-                <p className="text-xs text-muted-foreground line-through">SAR {item.oldPrice}</p>
+                <p className="text-xs text-muted-foreground line-through">{item.oldPrice} ر.س</p>
               )}
             </div>
           </div>

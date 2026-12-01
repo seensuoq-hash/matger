@@ -32,7 +32,7 @@ export const VehicleSelectionGrid = ({
             <button
               key={m.id}
               onClick={() => onSelectMake(m.id)}
-              className={`bg-card border border-border rounded-xl p-4 flex flex-col items-center text-center gap-2 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up stagger-${Math.min(
+              className={`${makes.length % 2 === 1 && i === makes.length - 1 ? "col-span-2 sm:col-span-1 " : ""}bg-card border border-border rounded-xl p-4 flex flex-col items-center text-center gap-2 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up stagger-${Math.min(
                 i + 1,
                 5
               )}`}
@@ -55,7 +55,7 @@ export const VehicleSelectionGrid = ({
             <button
               key={model}
               onClick={() => onSelectModel(model)}
-              className={`bg-card border border-border rounded-xl p-4 flex flex-col items-center text-center gap-2 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up stagger-${Math.min(
+              className={`${models.length % 2 === 1 && i === models.length - 1 ? "col-span-2 sm:col-span-1 " : ""}bg-card border border-border rounded-xl p-4 flex flex-col items-center text-center gap-2 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up stagger-${Math.min(
                 i + 1,
                 5
               )}`}

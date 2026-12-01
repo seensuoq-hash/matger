@@ -35,7 +35,7 @@ export const SearchHeaderBar: React.FC<SearchHeaderBarProps> = ({
       {/* Mobile Header */}
       <header className="md:hidden bg-primary text-primary-foreground px-4 pb-3 pt-2 sticky top-0 z-10">
         <div className="flex items-center gap-2 mb-2">
-          <button onClick={() => navigate(-1)} className="active:scale-95 transition-transform shrink-0">
+          <button onClick={() => navigate(-1)} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform shrink-0">
             <ArrowRight className="w-5 h-5" />
           </button>
           <div className="flex-1 relative">

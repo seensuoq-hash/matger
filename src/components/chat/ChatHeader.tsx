@@ -9,7 +9,7 @@ export const ChatHeader = ({ onBack }: ChatHeaderProps) => {
     <>
       {/* Mobile Header */}
       <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
-        <button onClick={onBack} className="active:scale-95 transition-transform">
+        <button onClick={onBack} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
           <ArrowRight className="w-5 h-5" />
         </button>
         <div className="text-center">
