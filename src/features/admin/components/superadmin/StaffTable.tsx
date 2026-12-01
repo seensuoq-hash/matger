@@ -27,7 +27,8 @@ export const StaffTable: React.FC<StaffTableProps> = ({
   onRevokeRole,
 }) => {
   return (
-    <div className="overflow-x-auto">
+    <>
+    <div className="overflow-x-auto hidden sm:block">
       <table className="w-full text-xs">
         <thead className="bg-muted/40 border-b border-border text-muted-foreground text-right">
           <tr>
@@ -161,5 +162,83 @@ export const StaffTable: React.FC<StaffTableProps> = ({
         </tbody>
       </table>
     </div>
+
+      {/* Mobile card list */}
+      <div className="sm:hidden divide-y divide-border/60">
+        {staffList.length === 0 ? (
+          <div className="p-8 text-center text-muted-foreground text-xs">
+            لا يوجد مشرفون يطابقون معايير البحث
+          </div>
+        ) : (
+          staffList.map((staff: any) => {
+            const isCurrentUser = staff.id === currentUserId;
+            return (
+              <div key={staff.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 font-black flex items-center justify-center text-xs shrink-0">
+                      {(staff.full_name || "م").charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-foreground text-xs flex items-center gap-1.5 flex-wrap">
+                        {staff.full_name}
+                        {isCurrentUser && (
+                          <Badge variant="outline" className="text-[9px] bg-primary/10 text-primary border-primary/20">
+                            حسابك
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-muted-foreground font-mono" dir="ltr">
+                        {staff.phone || "—"}
+                      </p>
+                    </div>
+                  </div>
+                  {staff.role === "admin" ? (
+                    <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800 text-[10px] gap-1 font-bold shrink-0">
+                      <Crown className="w-3 h-3" />
+                      مدير نظام
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-800 text-[10px] gap-1 font-bold shrink-0">
+                      <ShieldCheck className="w-3 h-3" />
+                      مشرف
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-muted-foreground">
+                    انضم {new Date(staff.created_at).toLocaleDateString("ar-YE")}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Select
+                      value={staff.role}
+                      onValueChange={(val: "admin" | "moderator") => onChangeRole(staff.id, val)}
+                      disabled={isCurrentUser}
+                    >
+                      <SelectTrigger className={"h-7 text-[11px] rounded-lg w-24" + (isCurrentUser ? " opacity-50" : "")}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="admin" className="text-xs">👑 مدير</SelectItem>
+                        <SelectItem value="moderator" className="text-xs">🛡️ مشرف</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={isCurrentUser}
+                      onClick={() => onRevokeRole(staff.id, staff.full_name)}
+                      className={"h-7 px-2 text-[11px] text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 rounded-lg" + (isCurrentUser ? " opacity-50" : "")}
+                    >
+                      سحب الصلاحية
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+  </>
   );
 };

@@ -15,21 +15,21 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
   maintenanceMode,
 }) => {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-amber-950/90 text-white p-6 md:p-8 shadow-xl border border-amber-500/20">
+    <div className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-amber-950/90 text-white p-4 md:p-8 shadow-xl border border-amber-500/20">
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-inner">
-              <Crown className="w-5 h-5" />
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-inner shrink-0">
+              <Crown className="w-4 h-4 md:w-5 md:h-5" />
             </div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight">
+            <h1 className="text-lg md:text-3xl font-black tracking-tight">
               المدير العام والتحكم المركزي
             </h1>
             <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/40 text-[10px] font-bold px-2 py-0.5">
               Super Admin
             </Badge>
           </div>
-          <p className="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
+          <p className="hidden md:block text-sm text-slate-300 max-w-2xl leading-relaxed">
             إدارة أذونات المشرفين، مفاتيح المنصة السحابية، صحة قاعدة بيانات Supabase، والتحكم المالي المركزي لمتجر قطع الغيار.
           </p>
         </div>
@@ -49,16 +49,16 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
       </div>
 
       {/* Status Indicators Pill */}
-      <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center gap-3 text-xs text-slate-300">
-        <div className="flex items-center gap-1.5 bg-black/30 px-3 py-1.5 rounded-full border border-white/10">
+      <div className="mt-4 md:mt-6 pt-3 md:pt-4 border-t border-white/10 flex flex-wrap items-center gap-2 md:gap-3 text-[10px] md:text-xs text-slate-300">
+        <div className="flex items-center gap-1.5 bg-black/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full border border-white/10">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span>اتصال Supabase: متصل ومستقر</span>
         </div>
-        <div className="flex items-center gap-1.5 bg-black/30 px-3 py-1.5 rounded-full border border-white/10">
+        <div className="flex items-center gap-1.5 bg-black/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full border border-white/10">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
           <span>جداول RLS: نشطة ومحمية (20 جدول)</span>
         </div>
-        <div className="flex items-center gap-1.5 bg-black/30 px-3 py-1.5 rounded-full border border-white/10">
+        <div className="flex items-center gap-1.5 bg-black/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full border border-white/10">
           <Server className="w-3.5 h-3.5 text-amber-400" />
           <span>بيئة التشغيل: الإنتاج (Production)</span>
         </div>
