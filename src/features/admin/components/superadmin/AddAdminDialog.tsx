@@ -28,7 +28,7 @@ export const AddAdminDialog: React.FC<AddAdminDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" className="rounded-xl text-xs font-bold gap-1.5 h-9">
+        <Button size="sm" className="rounded-xl text-xs font-bold gap-1.5 h-9 w-full sm:w-auto">
           <Users className="w-3.5 h-3.5" />
           إضافة مشرف جديد
         </Button>

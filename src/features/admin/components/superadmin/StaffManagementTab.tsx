@@ -53,14 +53,14 @@ export const StaffManagementTab: React.FC<StaffManagementTabProps> = ({
           </CardDescription>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+          <div className="relative w-full sm:w-auto">
             <Search className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="بحث عن مشرف..."
               value={searchStaff}
               onChange={(e) => onSearchStaffChange(e.target.value)}
-              className="h-9 pr-9 text-xs rounded-xl w-48"
+              className="h-9 pr-9 text-xs rounded-xl w-full sm:w-48"
             />
           </div>
 
