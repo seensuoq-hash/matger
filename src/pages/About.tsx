@@ -1,4 +1,4 @@
-import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft } from "lucide-react";
+import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft, Wrench } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 
@@ -62,7 +62,7 @@ const About = () => {
         {/* App Hero Info */}
         <div className="bg-card rounded-2xl md:rounded-3xl p-6 md:p-10 border border-border shadow-sm text-center animate-fade-in">
           <div className="w-20 h-20 bg-primary/10 text-primary rounded-3xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
-            <span className="text-4xl">🔧</span>
+            <Wrench className="w-10 h-10" />
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-foreground mb-1">AutoParts Hub — قطع غيار السيارات اليمن</h2>
           <p className="text-xs font-bold text-primary mb-3">الإصدار المعتمد 2.4.0</p>
