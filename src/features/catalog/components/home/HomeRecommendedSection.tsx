@@ -24,7 +24,7 @@ export const HomeRecommendedSection = ({
           </p>
         </div>
         <button
-          className="text-xs md:text-sm text-primary font-medium flex items-center gap-1 hover:underline"
+          className="text-xs md:text-sm text-primary font-medium flex items-center gap-1 hover:underline min-h-[40px]"
           onClick={() => onNavigate("/search")}
         >
           عرض المزيد <ChevronLeft className="w-4 h-4" />
@@ -36,7 +36,7 @@ export const HomeRecommendedSection = ({
           <div
             key={item.id}
             onClick={() => onNavigate(`/product/${item.id}`)}
-            className="bg-card rounded-xl border border-border/80 shadow-sm p-3.5 min-w-[170px] md:min-w-0 shrink-0 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
+            className="bg-card rounded-xl border border-border/80 shadow-sm p-3.5 w-[calc(50%-6px)] md:w-auto shrink-0 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
           >
             <div>
               <div className="w-full h-28 md:h-40 bg-secondary rounded-lg flex items-center justify-center mb-3 relative overflow-hidden">
@@ -69,19 +69,19 @@ export const HomeRecommendedSection = ({
             <div className="pt-2 border-t border-border/60">
               {item.oldPrice && (
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-[11px] text-muted-foreground line-through">
+                  <span className="text-[11px] text-muted-foreground line-through whitespace-nowrap">
                     {item.oldPrice} ر.س
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-between">
-                <span className="text-sm md:text-base font-black text-foreground">{item.price} ر.س</span>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <span className="text-sm md:text-base font-black text-foreground whitespace-nowrap">{item.price} ر.س</span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onAddToCart(item);
                   }}
-                  className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-all active:scale-95"
+                  className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-2 rounded-lg hover:bg-primary/90 transition-all active:scale-95 w-full md:w-auto whitespace-nowrap"
                 >
                   أضف للسلة
                 </button>

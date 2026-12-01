@@ -36,7 +36,7 @@ const ProductSuggestions = ({ currentProductId, title = "عملاء اشتروا
           <div
             key={item.id}
             onClick={() => navigate(`/product/${item.id}`)}
-            className="bg-card border border-border rounded-xl shadow-sm p-3 min-w-[140px] md:min-w-0 shrink-0 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
+            className="bg-card border border-border rounded-xl shadow-sm p-3 w-[calc(50%-5px)] md:w-auto shrink-0 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
           >
             <div>
               <div className="w-full aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2 relative overflow-hidden">

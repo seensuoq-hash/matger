@@ -19,7 +19,7 @@ export const HomeDealsSection = ({ deals, onNavigate }: HomeDealsSectionProps) =
           </p>
         </div>
         <button
-          className="text-xs md:text-sm text-primary font-medium flex items-center gap-1 hover:underline"
+          className="text-xs md:text-sm text-primary font-medium flex items-center gap-1 hover:underline min-h-[40px]"
           onClick={() => onNavigate("/deals")}
         >
           تصفح جميع العروض <ChevronLeft className="w-4 h-4" />
