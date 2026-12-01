@@ -1,3 +1,4 @@
+import { SignedUrlImage, SignedUrlLink } from "@/components/shared/SignedUrl";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,18 +46,16 @@ export const QuotePricingDialog = ({
               )}
               {selectedQuote.photo_url && (
                 <div className="pt-2">
-                  <a
-                    href={selectedQuote.photo_url}
-                    target="_blank"
-                    rel="noreferrer"
+                  <SignedUrlLink
+                    fileRef={selectedQuote.photo_url}
                     className="block max-h-36 rounded-lg overflow-hidden border"
                   >
-                    <img
-                      src={selectedQuote.photo_url}
+                    <SignedUrlImage
+                      fileRef={selectedQuote.photo_url}
                       alt="Piece preview"
                       className="w-full h-32 object-cover"
                     />
-                  </a>
+                  </SignedUrlLink>
                 </div>
               )}
             </div>

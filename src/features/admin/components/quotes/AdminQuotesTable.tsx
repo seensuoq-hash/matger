@@ -1,3 +1,4 @@
+import { SignedUrlLink } from "@/components/shared/SignedUrl";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Clock, CheckCircle2, XCircle } from "lucide-react";
@@ -62,14 +63,12 @@ export const AdminQuotesTable = ({ quotes, onOpenDialog }: AdminQuotesTableProps
                 </TableCell>
                 <TableCell>
                   {quote.photo_url ? (
-                    <a
-                      href={quote.photo_url}
-                      target="_blank"
-                      rel="noreferrer"
+                    <SignedUrlLink
+                      fileRef={quote.photo_url}
                       className="text-primary hover:underline flex items-center gap-1 text-[11px]"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> عرض
-                    </a>
+                    </SignedUrlLink>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
