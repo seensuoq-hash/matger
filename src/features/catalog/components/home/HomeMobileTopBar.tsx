@@ -17,7 +17,6 @@ export const HomeMobileTopBar = ({
       <header className="md:hidden bg-primary text-primary-foreground px-4 pt-3 pb-5 rounded-b-2xl animate-fade-in">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <span>🇸🇦</span>
             <span>SAR</span>
           </div>
           <div className="flex items-center gap-3">
