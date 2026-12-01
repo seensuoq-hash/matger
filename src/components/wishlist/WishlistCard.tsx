@@ -37,7 +37,7 @@ export const WishlistCard = ({
           </button>
         </div>
         <h3
-          className="text-sm font-bold truncate cursor-pointer text-foreground hover:text-primary mb-1"
+          className="text-sm font-bold line-clamp-2 cursor-pointer text-foreground hover:text-primary mb-1"
           onClick={() => onNavigate(`/product/${item.id}`)}
         >
           {item.name}

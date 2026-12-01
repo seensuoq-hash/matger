@@ -36,7 +36,7 @@ export const HomeDealsSection = ({ deals, onNavigate }: HomeDealsSectionProps) =
               <img src={item.image} alt={item.name} className="h-20 object-contain" />
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="text-xs md:text-sm font-bold truncate mb-1">{item.name}</h4>
+              <h4 className="text-xs md:text-sm font-bold line-clamp-2 mb-1">{item.name}</h4>
               <p className="text-base font-black text-primary mb-0.5">{item.price} ر.س</p>
               {item.oldPrice && (
                 <p className="text-xs text-muted-foreground line-through">{item.oldPrice} ر.س</p>
