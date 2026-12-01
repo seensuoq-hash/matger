@@ -101,7 +101,7 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a href="tel:+967771234567" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Phone className="w-5 h-5" /></div>
-              <div><p className="text-xs text-muted-foreground">خدمة الاتصال المباشر</p><p className="text-sm font-bold font-mono text-foreground mt-0.5">+967 77 123 4567</p></div>
+              <div><p className="text-xs text-muted-foreground">خدمة الاتصال المباشر</p><p className="text-sm font-bold font-mono text-foreground mt-0.5"><bdi dir="ltr">+967 77 123 4567</bdi></p></div>
             </a>
             <a href="mailto:support@yemenparts.com" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Mail className="w-5 h-5" /></div>

@@ -66,7 +66,7 @@ const DesktopFooter = () => {
             <div className="space-y-2 text-xs text-muted-foreground pt-1">
               <div className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span dir="ltr">+967 771 234 567</span>
+                <bdi dir="ltr">+967 771 234 567</bdi>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-primary shrink-0" />

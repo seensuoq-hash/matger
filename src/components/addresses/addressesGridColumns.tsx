@@ -65,7 +65,7 @@ export const getAddressesColumns = ({
     exportValue: (a) => a.phone,
     cell: (a) => (
       <span className="font-mono text-xs text-muted-foreground" dir="ltr">
-        {a.phone}
+        <bdi dir="ltr">{a.phone}</bdi>
       </span>
     ),
   },
