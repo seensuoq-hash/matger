@@ -1,3 +1,4 @@
+import { SignedUrlImage, SignedUrlLink } from "@/components/shared/SignedUrl";
 import { Customer, statusColors } from "./CustomerTypes";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -100,18 +101,16 @@ const CustomerDetailDialog = ({ customer, onClose, onActivate, onSuspend, onBan,
             <div className="p-2.5 rounded-xl border border-primary/30 bg-primary/5 space-y-1">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-bold text-primary">📄 مستند التوثيق / السجل التجاري</p>
-                <a
-                  href={customer.document}
-                  target="_blank"
-                  rel="noreferrer"
+                <SignedUrlLink
+                  fileRef={customer.document}
                   className="text-[10px] text-primary font-bold hover:underline flex items-center gap-0.5"
                 >
                   <ExternalLink className="w-3 h-3" /> فتح المستند
-                </a>
+                </SignedUrlLink>
               </div>
               <div className="mt-1 rounded-lg overflow-hidden border max-h-28">
-                <img
-                  src={customer.document}
+                <SignedUrlImage
+                  fileRef={customer.document}
                   alt="Document"
                   className="w-full h-24 object-cover"
                   onError={(e) => {

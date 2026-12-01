@@ -1,4 +1,4 @@
-import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft } from "lucide-react";
+import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft, Wrench } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 
@@ -62,7 +62,7 @@ const About = () => {
         {/* App Hero Info */}
         <div className="bg-card rounded-2xl md:rounded-3xl p-6 md:p-10 border border-border shadow-sm text-center animate-fade-in">
           <div className="w-20 h-20 bg-primary/10 text-primary rounded-3xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
-            <span className="text-4xl">🔧</span>
+            <Wrench className="w-10 h-10" />
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-foreground mb-1">AutoParts Hub — قطع غيار السيارات اليمن</h2>
           <p className="text-xs font-bold text-primary mb-3">الإصدار المعتمد 2.4.0</p>
@@ -101,7 +101,7 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a href="tel:+967771234567" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Phone className="w-5 h-5" /></div>
-              <div><p className="text-xs text-muted-foreground">خدمة الاتصال المباشر</p><p className="text-sm font-bold font-mono text-foreground mt-0.5">+967 77 123 4567</p></div>
+              <div><p className="text-xs text-muted-foreground">خدمة الاتصال المباشر</p><p className="text-sm font-bold font-mono text-foreground mt-0.5"><bdi dir="ltr">+967 77 123 4567</bdi></p></div>
             </a>
             <a href="mailto:support@yemenparts.com" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Mail className="w-5 h-5" /></div>

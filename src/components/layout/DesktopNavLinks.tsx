@@ -34,9 +34,9 @@ export const DesktopNavLinks = () => {
 
         <div className="text-muted-foreground text-[11px] hidden lg:block">
           <span>تواصل معنا: </span>
-          <span className="font-semibold text-foreground" dir="ltr">
+          <bdi dir="ltr" className="font-semibold text-foreground">
             +967 771 234 567
-          </span>
+          </bdi>
         </div>
       </div>
     </nav>

@@ -1,4 +1,4 @@
-import { ChevronLeft, Search, ScanBarcode, FileText } from "lucide-react";
+import { ChevronLeft, Search, ScanBarcode, FileText, Car } from "lucide-react";
 
 interface HomeHeroBannerProps {
   onNavigate: (path: string) => void;
@@ -10,7 +10,7 @@ export const HomeHeroBanner = ({ onNavigate }: HomeHeroBannerProps) => {
       <div className="grid grid-cols-12 gap-8 items-center">
         <div className="col-span-7 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">
-            <span>🚘</span>
+            <Car className="w-3.5 h-3.5" />
             <span>المنصة الرائدة لقطع غيار السيارات المعتمدة</span>
           </div>
           <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">

@@ -57,7 +57,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
       <p className="text-sm font-semibold text-foreground mb-1">
         {addr.city}، {addr.detail}
       </p>
-      <p className="text-xs text-muted-foreground mb-3">📞 +967 {addr.phone}</p>
+      <p className="text-xs text-muted-foreground mb-3"><bdi dir="ltr">+967 {addr.phone}</bdi></p>
       {z && (
         <div className="flex items-center gap-2 mb-3 bg-muted/50 rounded-xl px-3 py-2 text-xs text-muted-foreground">
           <Truck className="w-3.5 h-3.5 text-primary shrink-0" />

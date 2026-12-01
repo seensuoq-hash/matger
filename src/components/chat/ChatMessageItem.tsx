@@ -1,3 +1,4 @@
+import { SignedUrlImage } from "@/components/shared/SignedUrl";
 import { Bot, User } from "lucide-react";
 import { Message } from "./types";
 
@@ -27,7 +28,7 @@ export const ChatMessageItem = ({ msg }: ChatMessageItemProps) => {
         <p className="text-sm md:text-base leading-relaxed">{msg.text}</p>
         {msg.attachmentUrl && (
           <div className="mt-2 rounded-xl overflow-hidden border border-border/40">
-            <img src={msg.attachmentUrl} alt="Attachment" className="max-h-48 w-full object-cover" />
+            <SignedUrlImage fileRef={msg.attachmentUrl} alt="Attachment" className="max-h-48 w-full object-cover" />
           </div>
         )}
         <span

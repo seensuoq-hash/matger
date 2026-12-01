@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Eye, EyeOff, Phone, Lock, User, ArrowLeft, Mail } from "lucide-react";
+import { Eye, EyeOff, Phone, Lock, User, ArrowLeft, Mail, Wrench } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -106,7 +106,7 @@ const Auth = () => {
           </button>
           <div className="text-center">
             <div className="w-16 h-16 bg-primary-foreground/20 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
-              <span className="text-3xl">🔧</span>
+              <Wrench className="w-8 h-8" />
             </div>
             <h1 className="text-2xl font-black mb-1">قطع غيار اليمن</h1>
             <p className="text-sm opacity-85">بوابتك لقطع غيار السيارات الأصلية والمعتمدة</p>

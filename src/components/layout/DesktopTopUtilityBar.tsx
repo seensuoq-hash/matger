@@ -36,7 +36,6 @@ export const DesktopTopUtilityBar = () => {
           {/* Currency Selector */}
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer outline-none">
-              <span>{currency.flag}</span>
               <span>
                 {currency.code} ({currency.symbol})
               </span>
@@ -52,7 +51,7 @@ export const DesktopTopUtilityBar = () => {
                   className="flex items-center justify-between text-xs cursor-pointer"
                 >
                   <span>
-                    {c.flag} {c.name}
+                    {c.name}
                   </span>
                   <span className="font-bold">{c.code}</span>
                 </DropdownMenuItem>

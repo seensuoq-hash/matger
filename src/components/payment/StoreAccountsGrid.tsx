@@ -65,7 +65,7 @@ export const StoreAccountsGrid = ({ onSelectExchange }: StoreAccountsGridProps) 
         exportValue: (a) => a.phone,
         cell: (a) => (
           <div className="flex items-center gap-1.5" dir="ltr">
-            <span className="font-mono text-xs text-muted-foreground">+967 {a.phone}</span>
+            <bdi dir="ltr" className="font-mono text-xs text-muted-foreground">+967 {a.phone}</bdi>
           </div>
         ),
       },

@@ -17,7 +17,9 @@ const OrderTracking: React.FC = () => {
   const { user } = useAuth();
   const { data: userOrders } = useOrders();
 
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useState(urlId || "");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [activePhone, setActivePhone] = useState<string | null>(null);
   const [activeTrackingCode, setActiveTrackingCode] = useState<string | null>(urlId || null);
   const [order, setOrder] = useState<any>(null);
   const [timeline, setTimeline] = useState<any[]>([]);
@@ -46,7 +48,7 @@ const OrderTracking: React.FC = () => {
     setNotFound(false);
 
     // Call public get_order_tracking RPC
-    (supabase.rpc as any)("get_order_tracking", { p_tracking_code: activeTrackingCode.trim() })
+    (supabase.rpc as any)("get_order_tracking", { p_tracking_code: activeTrackingCode.trim(), p_phone: activePhone })
       .then(({ data, error }: any) => {
         if (!mounted) return;
         if (error || !data || !data.order) {
@@ -73,11 +75,12 @@ const OrderTracking: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [activeTrackingCode]);
+  }, [activeTrackingCode, activePhone]);
 
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!searchInput.trim()) return;
+    setActivePhone(phoneInput.trim() || null);
     setActiveTrackingCode(searchInput.trim());
   };
 
@@ -116,12 +119,19 @@ const OrderTracking: React.FC = () => {
             <div className="relative flex-1">
               <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="أدخل رقم الطلب (مثال: ORD-123456 أو معرف الطلب)..."
+                placeholder="أدخل رقم الطلب (مثال: ORD-123456)..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="pr-10 h-12 rounded-xl text-sm"
               />
             </div>
+            <Input
+              placeholder="رقم الجوال المستخدم في الطلب"
+              inputMode="tel"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              className="h-12 rounded-xl text-sm sm:max-w-[220px]"
+            />
             <Button
               type="submit"
               disabled={loading || !searchInput.trim()}

@@ -1,23 +1,5 @@
 import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Users,
-  Truck,
-  RotateCcw,
-  Settings,
-  BarChart3,
-  ChevronRight,
-  Megaphone,
-  Tag,
-  FolderOpen,
-  Boxes,
-  Activity,
-  FileText,
-  Crown,
-  Home,
-} from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, Users, Truck, RotateCcw, Settings, BarChart3, ChevronRight, Megaphone, Tag, FolderOpen, Boxes, Activity, FileText, Crown, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -93,10 +75,10 @@ export const AdminSidebarNav = ({
       {/* Logo */}
       <div className="h-12 flex items-center justify-center border-b border-border px-3">
         {collapsed ? (
-          <span className="text-lg font-bold text-primary">⚙️</span>
+          <Settings className="w-5 h-5 text-primary" />
         ) : (
           <div className="flex items-center gap-1.5">
-            <span className="text-base">⚙️</span>
+            <Settings className="w-4 h-4 text-primary" />
             <span className="font-bold text-primary text-xs">لوحة التحكم</span>
           </div>
         )}
