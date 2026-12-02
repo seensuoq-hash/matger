@@ -1,4 +1,4 @@
-import { Percent, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { Product } from "@/data/products";
 
 interface WeeklyDealsGridProps {
@@ -18,14 +18,13 @@ export const WeeklyDealsGrid = ({
     <section className="animate-fade-in-up stagger-3">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-base md:text-xl font-bold text-foreground flex items-center gap-2">
-          <Percent className="w-5 h-5 text-primary" />
           عروض الأسبوع المختارة
         </h2>
         <span className="text-xs text-muted-foreground">
           {deals.length} قطع متوفرة بعروض خاصة
         </span>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className={`grid md:grid-cols-3 lg:grid-cols-4 gap-4 ${deals.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
         {deals.map((item) => (
           <div
             key={item.id}
