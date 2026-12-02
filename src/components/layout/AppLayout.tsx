@@ -14,7 +14,7 @@ const AppLayout = ({ children, containerClassName }: AppLayoutProps) => (
     <DesktopNavbar />
 
     {/* Content Area: mobile max-w-md, desktop max-w-7xl */}
-    <main className="flex-1 pb-24 md:pb-12">
+    <main className="flex-1 pb-20 md:pb-12">
       <div className={`max-w-md md:max-w-7xl mx-auto w-full md:px-6 lg:px-8 md:py-6 ${containerClassName || ""}`}>
         {children}
       </div>

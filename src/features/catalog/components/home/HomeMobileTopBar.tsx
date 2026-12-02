@@ -14,8 +14,8 @@ export const HomeMobileTopBar = ({
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-4 pt-3 pb-5 rounded-b-2xl animate-fade-in">
-        <div className="flex items-center justify-between mb-3">
+      <header className="md:hidden bg-primary text-primary-foreground px-3 pt-2 pb-4 rounded-b-2xl animate-fade-in">
+        <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 text-sm font-medium">
             <span>SAR</span>
           </div>
@@ -62,7 +62,7 @@ export const HomeMobileTopBar = ({
           >
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <div
-              className="w-full h-10 rounded-lg bg-card text-muted-foreground pr-9 pl-3 text-sm flex items-center cursor-pointer"
+              className="w-full h-9 rounded-lg bg-card text-muted-foreground pr-9 pl-3 text-sm flex items-center cursor-pointer"
               dir="rtl"
             >
               ادخل اسم القطعة او OEM / SKU
@@ -70,7 +70,7 @@ export const HomeMobileTopBar = ({
           </div>
           <button
             onClick={() => onNavigate("/search")}
-            aria-label="البحث بالصورة" className="w-10 h-10 rounded-lg bg-primary-foreground/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+            aria-label="البحث بالصورة" className="w-9 h-9 rounded-lg bg-primary-foreground/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
           >
             <Camera className="w-5 h-5" />
           </button>

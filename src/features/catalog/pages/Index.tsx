@@ -53,7 +53,7 @@ const Index = () => {
       {/* Mobile Vehicle Select Floating Card */}
       <div
         onClick={() => navigate("/vehicle-select")}
-        className="md:hidden mx-4 -mt-3 bg-card rounded-xl p-3 shadow-md flex items-center justify-between animate-fade-in-up stagger-1 cursor-pointer active:scale-[0.98] transition-transform"
+        className="md:hidden mx-3 -mt-3 bg-card rounded-xl p-2.5 shadow-md flex items-center justify-between animate-fade-in-up stagger-1 cursor-pointer active:scale-[0.98] transition-transform"
         dir="rtl"
       >
         <div className="flex items-center gap-3">

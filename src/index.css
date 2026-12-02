@@ -42,8 +42,8 @@
 
     --radius: 0.625rem;
 
-    --nav-height: 3.5rem;
-    --bottom-nav-height: 4rem;
+    --nav-height: 3.25rem;
+    --bottom-nav-height: 3.5rem;
   }
 
   .dark {
@@ -92,7 +92,7 @@
   html {
     /* Slightly denser type/spacing scale on phones: all rem-based sizes shrink ~6% */
     @media (max-width: 767px) {
-      font-size: 15px;
+      font-size: 14px;
     }
   }
   body {
