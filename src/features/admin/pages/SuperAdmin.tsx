@@ -1,11 +1,8 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminLayout from "../components/AdminLayout";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Sliders, Cpu, DollarSign, Shield, Activity, RefreshCw } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { logActivity } from "@/hooks/useSupabaseQuery";
-import { toast } from "sonner";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { RefreshCw } from "lucide-react";
 
 import SuperAdminHeader from "../components/superadmin/SuperAdminHeader";
 import SuperAdminKpiCards from "../components/superadmin/SuperAdminKpiCards";
@@ -15,7 +12,9 @@ import InfrastructureTab from "../components/superadmin/InfrastructureTab";
 import FinanceEngineTab from "../components/superadmin/FinanceEngineTab";
 import SecurityAuditTab from "../components/superadmin/SecurityAuditTab";
 import AuditLogViewerTab from "../components/superadmin/AuditLogViewerTab";
+import { SuperAdminTabsNav } from "../components/superadmin/SuperAdminTabsNav";
 import { useSuperAdminManager } from "../hooks/useSuperAdminManager";
+import { useSuperAdminAudit, handleSignOutGlobal } from "../hooks/useSuperAdminAudit";
 import { exportSuperAdminData } from "../utils/superAdminDataExport";
 
 const SuperAdmin = () => {
@@ -60,46 +59,11 @@ const SuperAdmin = () => {
     return (orders || []).reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
   }, [orders]);
 
-  const sensitiveLogs = useMemo(() => {
-    return (activityLogs || []).filter((l: any) =>
-      ["تعديل", "حذف", "ترقية", "صلاحيات", "سحب", "سعر", "مرتجع", "أمان"].some(
-        (kw) => (l.action || "").includes(kw) || (l.category || "").includes(kw)
-      )
-    );
-  }, [activityLogs]);
-
-  const auditCategories = useMemo(() => {
-    const set = new Set<string>();
-    sensitiveLogs.forEach((l: any) => {
-      if (l.category) set.add(String(l.category));
-    });
-    return Array.from(set);
-  }, [sensitiveLogs]);
-
-  const filteredAuditLogs = useMemo(() => {
-    const term = auditSearch.trim().toLowerCase();
-    return sensitiveLogs.filter((l: any) => {
-      if (auditCategory !== "all" && String(l.category) !== auditCategory) return false;
-      if (!term) return true;
-      return (
-        (l.action || "").toLowerCase().includes(term) ||
-        (l.category || "").toLowerCase().includes(term) ||
-        (l.details || "").toLowerCase().includes(term) ||
-        (l.actor_email || "").toLowerCase().includes(term)
-      );
-    });
-  }, [sensitiveLogs, auditSearch, auditCategory]);
-
-  const handleSignOutGlobal = async () => {
-    if (!confirm("هل تريد إنهاء جميع جلساتك وإنهاء جلسة العمل الحالية؟")) return;
-    try {
-      await supabase.auth.signOut({ scope: "global" });
-      await logActivity("تسجيل خروج أمني", "الأمان والصلاحيات", "إنهاء جميع الجلسات بواسطة المدير");
-      toast.success("تم إنهاء جميع الجلسات");
-    } catch {
-      toast.error("فشل إنهاء الجلسات");
-    }
-  };
+  const { sensitiveLogs, auditCategories, filteredAuditLogs } = useSuperAdminAudit(
+    activityLogs,
+    auditSearch,
+    auditCategory
+  );
 
   return (
     <AdminLayout>
@@ -128,32 +92,7 @@ const SuperAdmin = () => {
 
         {/* Main Tabs Navigation */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="bg-muted/60 p-1 rounded-2xl border border-border/70 grid grid-cols-2 sm:flex sm:flex-wrap h-auto gap-1">
-            <TabsTrigger value="staff" className="rounded-xl text-xs font-bold gap-1.5 py-2 px-2 justify-center">
-              <Users className="w-4 h-4" />
-              فريق العمل والصلاحيات
-            </TabsTrigger>
-            <TabsTrigger value="flags" className="rounded-xl text-xs font-bold gap-1.5 py-2 px-2 justify-center">
-              <Sliders className="w-4 h-4" />
-              مفاتيح ميزات المنصة
-            </TabsTrigger>
-            <TabsTrigger value="infrastructure" className="rounded-xl text-xs font-bold gap-1.5 py-2 px-2 justify-center">
-              <Cpu className="w-4 h-4" />
-              البنية التحتية والنسخ الاحتياطي
-            </TabsTrigger>
-            <TabsTrigger value="finance" className="rounded-xl text-xs font-bold gap-1.5 py-2 px-2 justify-center">
-              <DollarSign className="w-4 h-4" />
-              المحرك المالي والصرف
-            </TabsTrigger>
-            <TabsTrigger value="security" className="rounded-xl text-xs font-bold gap-1.5 py-2 px-2 justify-center">
-              <Shield className="w-4 h-4" />
-              الأمان والحسابات
-            </TabsTrigger>
-            <TabsTrigger value="audit" className="rounded-xl text-xs font-bold gap-1.5 py-2 px-2 justify-center">
-              <Activity className="w-4 h-4" />
-              سجل العمليات الحساسة
-            </TabsTrigger>
-          </TabsList>
+          <SuperAdminTabsNav />
 
           <TabsContent value="staff" className="space-y-4 mt-0">
             <StaffManagementTab
