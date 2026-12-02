@@ -17,32 +17,14 @@ export const yemenExchanges: Exchange[] = [
 ];
 
 // === حسابات المتجر في الصرافات ===
+// The accounts themselves are managed by admins and stored in the
+// store_settings table (key "store_accounts") - see src/hooks/useStoreAccounts.ts.
 export interface StoreAccount {
   exchangeId: string;
   accountName: string;
   accountNumber: string;
   phone: string;
 }
-
-export const defaultStoreAccounts: StoreAccount[] = [
-  { exchangeId: "alkuraimi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-  { exchangeId: "alamqi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-  { exchangeId: "albusairi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-  { exchangeId: "alqutaibi", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-  { exchangeId: "bindawl", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-  { exchangeId: "unified", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-  { exchangeId: "alnajm", accountName: "مؤسسة قطع غيار اليمن", accountNumber: "—", phone: "779816860" },
-];
-
-export const getStoreAccounts = (): StoreAccount[] => {
-  try {
-    const saved = localStorage.getItem("store_accounts");
-    if (saved) return JSON.parse(saved);
-  } catch {}
-  return defaultStoreAccounts;
-};
-
-export const storeAccounts: StoreAccount[] = getStoreAccounts();
 
 // === العملات ===
 export interface Currency {

@@ -17,10 +17,8 @@ interface Props {
 }
 
 const CustomerDetailDialog = ({ customer, onClose, onActivate, onSuspend, onBan, onChangeType }: Props) => {
-  const isSuperOrAdmin =
-    customer?.systemRole === "admin" ||
-    customer?.systemRole === "super_admin" ||
-    customer?.phone === "779816860";
+  const systemRole = customer?.systemRole as string | undefined;
+  const isSuperOrAdmin = systemRole === "admin" || systemRole === "super_admin";
 
   return (
   <Dialog open={!!customer} onOpenChange={onClose}>

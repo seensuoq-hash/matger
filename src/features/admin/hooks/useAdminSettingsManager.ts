@@ -98,18 +98,18 @@ export interface MaintenanceSettingsState {
 }
 
 export const defaultStoreInfo: StoreInfo = {
-  name: "مؤسسة قطع غيار اليمن",
-  shortName: "قطع اليمن",
-  phone: "771000000",
-  whatsapp: "771000000",
-  email: "info@yemenparts.com",
-  city: "صنعاء",
-  address: "شارع الزبيري، بجوار بنك التسليف",
-  description: "متجر متخصص في بيع قطع غيار السيارات الأصلية والبديلة في اليمن.",
-  hours: "8:00 صباحاً - 10:00 مساءً",
+  name: "سين | Seen",
+  shortName: "سين",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  city: "",
+  address: "",
+  description: "قطع غيار السيارات بكل ثقة.",
+  hours: "",
   language: "ar",
   logoUrl: "",
-  crNumber: "1010-5892",
+  crNumber: "",
 };
 
 export const defaultSocials: SocialLinks = {

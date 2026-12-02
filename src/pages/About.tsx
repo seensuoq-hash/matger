@@ -1,5 +1,5 @@
-import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight, Shield, Truck, RotateCcw, ChevronLeft, MessageCircle } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 
 const policies = [
@@ -97,19 +97,11 @@ const About = () => {
         {/* Contact Info Card */}
         <div className="bg-muted/30 rounded-2xl md:rounded-3xl p-6 md:p-8 border border-border shadow-sm">
           <h3 className="text-base font-bold text-foreground mb-4 pb-2 border-b border-border">قنوات التواصل وخدمة العملاء</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <a href="tel:+967771234567" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Phone className="w-5 h-5" /></div>
-              <div><p className="text-xs text-muted-foreground">خدمة الاتصال المباشر</p><p className="text-sm font-bold font-mono text-foreground mt-0.5"><bdi dir="ltr">+967 77 123 4567</bdi></p></div>
-            </a>
-            <a href="mailto:support@yemenparts.com" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><Mail className="w-5 h-5" /></div>
-              <div><p className="text-xs text-muted-foreground">البريد الإلكتروني</p><p className="text-sm font-bold text-foreground mt-0.5">support@autopartshub.ye</p></div>
-            </a>
-            <div className="bg-card p-4 rounded-xl border border-border flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><MapPin className="w-5 h-5" /></div>
-              <div><p className="text-xs text-muted-foreground">المقر الرئيسي</p><p className="text-sm font-bold text-foreground mt-0.5">صنعاء، شارع الستين الغربي</p></div>
-            </div>
+          <div className="grid grid-cols-1 gap-4">
+            <Link to="/chat" className="bg-card p-4 rounded-xl border border-border hover:border-primary flex items-center gap-3 transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0"><MessageCircle className="w-5 h-5" /></div>
+              <div><p className="text-xs text-muted-foreground">خدمة العملاء والدعم الفني</p><p className="text-sm font-bold text-foreground mt-0.5">تواصل معنا مباشرة من محادثة الدعم داخل المتجر</p></div>
+            </Link>
           </div>
         </div>
       </div>
