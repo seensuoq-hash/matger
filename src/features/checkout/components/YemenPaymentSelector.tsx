@@ -56,13 +56,13 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
               onSelectPayment("cod");
               onSelectExchange(null);
             }}
-            className={`w-full bg-background rounded-xl p-4 flex items-center gap-3 transition-all ${
+            className={`w-full bg-background rounded-xl p-3 md:p-4 flex items-center gap-3 transition-all ${
               selectedPayment === "cod"
                 ? "border-2 border-primary ring-2 ring-primary/10 shadow-sm"
                 : "border border-border hover:border-primary/40"
             }`}
           >
-            <div className="w-12 h-12 bg-success/10 rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 md:w-12 md:h-12 bg-success/10 rounded-xl flex items-center justify-center shrink-0">
               <Banknote className="w-6 h-6 text-success" />
             </div>
             <div className="flex-1 text-right">
@@ -75,13 +75,13 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
           <button
             type="button"
             onClick={() => onSelectPayment("transfer")}
-            className={`w-full bg-background rounded-xl p-4 flex items-center gap-3 transition-all ${
+            className={`w-full bg-background rounded-xl p-3 md:p-4 flex items-center gap-3 transition-all ${
               selectedPayment === "transfer"
                 ? "border-2 border-primary ring-2 ring-primary/10 shadow-sm"
                 : "border border-border hover:border-primary/40"
             }`}
           >
-            <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 md:w-12 md:h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
               <Building2 className="w-6 h-6 text-primary" />
             </div>
             <div className="flex-1 text-right">
@@ -94,7 +94,7 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
       )}
 
       {selectedPayment === "cod" && showCodOption && (
-        <div className="bg-success/5 rounded-xl p-4 border border-success/20 animate-fade-in">
+        <div className="bg-success/5 rounded-xl p-3 md:p-4 border border-success/20 animate-fade-in">
           <p className="text-xs text-muted-foreground leading-relaxed">
             سيقوم مندوب الشحن بتحصيل المبلغ الإجمالي ({totalFormatted}) نقداً عند التسليم. نوفر إمكانية الدفع بمختلف العملات المعتمدة.
           </p>
@@ -102,7 +102,7 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
       )}
 
       {selectedPayment === "transfer" && (
-        <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4 animate-fade-in-up">
+        <div className="bg-card rounded-2xl border border-border p-3.5 md:p-5 shadow-sm space-y-4 animate-fade-in-up">
           <div className="flex bg-muted rounded-xl p-1 gap-1">
             <button
               type="button"

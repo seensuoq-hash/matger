@@ -53,13 +53,13 @@ export const CheckoutAddressStep: React.FC<CheckoutAddressStepProps> = ({
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
 
   return (
-    <section className="animate-fade-in-up space-y-5">
+    <section className="animate-fade-in-up space-y-3.5 md:space-y-5">
       <button
         onClick={() => setShowCurrencyPicker(!showCurrencyPicker)}
-        className="w-full bg-card rounded-xl p-4 shadow-sm flex items-center justify-between border border-border hover:border-primary/50 transition-colors"
+        className="w-full bg-card rounded-xl p-3 md:p-4 shadow-sm flex items-center justify-between border border-border hover:border-primary/50 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <span className="text-2xl">{currency.flag}</span>
+          <span className="text-xl md:text-2xl">{currency.flag}</span>
           <div className="text-right">
             <span className="text-sm font-bold block">
               {currency.name} ({currency.code})
@@ -73,7 +73,7 @@ export const CheckoutAddressStep: React.FC<CheckoutAddressStepProps> = ({
       </button>
 
       {showCurrencyPicker && (
-        <div className="bg-card rounded-xl p-4 border border-border space-y-2">
+        <div className="bg-card rounded-xl p-3 md:p-4 border border-border space-y-2">
           <p className="text-xs font-bold text-muted-foreground mb-2">اختر العملة:</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {currencies.map((c) => (
@@ -96,7 +96,7 @@ export const CheckoutAddressStep: React.FC<CheckoutAddressStepProps> = ({
         </div>
       )}
 
-      <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4">
+      <div className="bg-card rounded-2xl border border-border p-3.5 md:p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" /> عنوان التوصيل
@@ -113,7 +113,7 @@ export const CheckoutAddressStep: React.FC<CheckoutAddressStepProps> = ({
             <button
               key={addr.id}
               onClick={() => setSelectedAddress(addr.id)}
-              className={`p-4 rounded-xl border text-right transition-all ${
+              className={`p-3 md:p-4 rounded-xl border text-right transition-all ${
                 selectedAddress === addr.id
                   ? "border-2 border-primary bg-primary/5 shadow-sm"
                   : "border-border hover:border-primary/40"
@@ -132,11 +132,11 @@ export const CheckoutAddressStep: React.FC<CheckoutAddressStepProps> = ({
         </div>
       </div>
 
-      <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-3">
+      <div className="bg-card rounded-2xl border border-border p-3.5 md:p-5 shadow-sm space-y-3">
         <h2 className="text-base font-bold flex items-center gap-2">
           <Truck className="w-5 h-5 text-primary" /> خيارات الشحن والتوصيل
         </h2>
-        <div className="bg-muted/40 rounded-xl p-4 border border-primary/20">
+        <div className="bg-muted/40 rounded-xl p-3 md:p-4 border border-primary/20">
           <div className="flex items-center justify-between mb-1">
             <div>
               <p className="text-sm font-bold">شحن سريع إلى {selectedAddr?.city || "مدينتك"}</p>

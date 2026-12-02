@@ -31,8 +31,8 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   currency,
 }) => {
   return (
-    <section className="animate-fade-in-up space-y-5">
-      <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4">
+    <section className="animate-fade-in-up space-y-3.5 md:space-y-5">
+      <div className="bg-card rounded-2xl border border-border p-3.5 md:p-5 shadow-sm space-y-4">
         <h3 className="text-base font-bold">المنتجات المطلوبة ({totalItems})</h3>
         <div className="divide-y divide-border">
           {items.map((item) => (
@@ -55,7 +55,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-card rounded-2xl border border-border p-4 shadow-sm space-y-2">
+        <div className="bg-card rounded-2xl border border-border p-3 md:p-4 shadow-sm space-y-2">
           <div className="flex items-center gap-2 text-primary font-bold text-xs">
             <MapPin className="w-4 h-4" /> عنوان الشحن
           </div>
@@ -66,7 +66,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
             المستلم: {selectedAddr?.name} ({selectedAddr?.phone})
           </p>
         </div>
-        <div className="bg-card rounded-2xl border border-border p-4 shadow-sm space-y-2">
+        <div className="bg-card rounded-2xl border border-border p-3 md:p-4 shadow-sm space-y-2">
           <div className="flex items-center gap-2 text-primary font-bold text-xs">
             <CreditCard className="w-4 h-4" /> طريقة السداد المختارة
           </div>

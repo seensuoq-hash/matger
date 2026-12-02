@@ -21,11 +21,11 @@ export const ProductImageShowcase: React.FC<ProductImageShowcaseProps> = ({
 }) => {
   return (
     <div className="bg-card border border-border rounded-2xl p-3 md:p-8 flex items-center justify-center relative shadow-sm">
-      <div className="aspect-square w-full flex items-center justify-center overflow-hidden">
+      <div className="aspect-[16/10] md:aspect-square w-full flex items-center justify-center overflow-hidden">
         <img
           src={product.image}
           alt={product.name}
-          className="max-h-52 md:max-h-80 object-contain"
+          className="max-h-44 md:max-h-80 object-contain"
         />
       </div>
       {product.discount && (
