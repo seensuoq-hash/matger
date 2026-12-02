@@ -1,6 +1,7 @@
 import React from "react";
 import { Star, ShoppingCart } from "lucide-react";
 import { ClientGridColumn } from "@/components/ui/ClientDataGrid";
+import { Link } from "react-router-dom";
 
 interface SearchGridColumnsOptions {
   onNavigate: (path: string) => void;
@@ -31,13 +32,13 @@ export const getSearchGridColumns = ({
           className="w-10 h-10 object-contain rounded-lg border border-border/60 bg-secondary shrink-0"
         />
         <div className="min-w-0">
-          <span
-            onClick={() => onNavigate(`/product/${item.id}`)}
+          <Link
+            to={`/product/${item.id}`}
             className="font-bold text-xs text-foreground hover:text-primary cursor-pointer transition-colors block truncate max-w-[200px]"
             title={item.name}
           >
             {item.name}
-          </span>
+          </Link>
           <span className="text-[10px] text-muted-foreground block truncate">
             {item.category || "قطع غيار"}
           </span>

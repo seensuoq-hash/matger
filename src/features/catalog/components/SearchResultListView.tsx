@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 
 interface SearchResultListViewProps {
@@ -13,9 +14,9 @@ export const SearchResultListView: React.FC<SearchResultListViewProps> = ({
   return (
     <div className="px-4 md:px-0 pb-6 space-y-3" dir="rtl">
       {items.map((item) => (
-        <div
+        <Link
           key={item.id}
-          onClick={() => onNavigate(`/product/${item.id}`)}
+          to={`/product/${item.id}`}
           className="bg-card rounded-xl border border-border shadow-sm p-4 flex gap-4 cursor-pointer hover:border-primary/50 transition-all items-center"
         >
           <div className="w-24 h-24 bg-secondary rounded-lg flex items-center justify-center shrink-0 relative">
@@ -58,7 +59,7 @@ export const SearchResultListView: React.FC<SearchResultListViewProps> = ({
               </span>
             )}
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );

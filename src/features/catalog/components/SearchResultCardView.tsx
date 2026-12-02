@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Star, Heart } from "lucide-react";
 
 interface SearchResultCardViewProps {
@@ -16,9 +17,9 @@ export const SearchResultCardView: React.FC<SearchResultCardViewProps> = ({
       dir="rtl"
     >
       {items.map((item) => (
-        <div
+        <Link
           key={item.id}
-          onClick={() => onNavigate(`/product/${item.id}`)}
+          to={`/product/${item.id}`}
           className="bg-card rounded-xl border border-border shadow-sm p-2.5 md:p-3.5 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
         >
           <div>
@@ -36,7 +37,7 @@ export const SearchResultCardView: React.FC<SearchResultCardViewProps> = ({
                 </span>
               )}
               <button
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => e.preventDefault()}
                 className="absolute top-1.5 left-1.5 w-7 h-7 bg-card/90 rounded-full flex items-center justify-center border border-border hover:text-destructive"
               >
                 <Heart className="w-3.5 h-3.5 text-muted-foreground" />
@@ -75,7 +76,7 @@ export const SearchResultCardView: React.FC<SearchResultCardViewProps> = ({
             </div>
             <span className="text-[11px] font-bold text-primary hover:underline">التفاصيل</span>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );
