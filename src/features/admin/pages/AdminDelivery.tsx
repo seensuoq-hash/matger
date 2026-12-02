@@ -2,7 +2,8 @@ import { useState } from "react";
 import AdminLayout from "../components/AdminLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
-import { yemenExchanges, getStoreAccounts, type StoreAccount } from "@/data/yemenData";
+import { yemenExchanges, type StoreAccount } from "@/data/yemenData";
+import { useStoreAccounts, useSaveStoreAccounts } from "@/hooks/useStoreAccounts";
 import { toast } from "sonner";
 import { useDeliveryZones, useUpdateMutation, useExchangeRates, logActivity } from "@/hooks/useSupabaseQuery";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,7 +22,18 @@ const AdminDelivery = () => {
   const [editRates, setEditRates] = useState(false);
   const [rateValues, setRateValues] = useState<Record<string, string>>({});
   const [savingRates, setSavingRates] = useState(false);
-  const [accounts, setAccounts] = useState<StoreAccount[]>(() => getStoreAccounts());
+  const { data: dbAccounts } = useStoreAccounts();
+  const saveAccounts = useSaveStoreAccounts();
+
+  const handleUpdateAccounts = async (updated: StoreAccount[]) => {
+    try {
+      await saveAccounts.mutateAsync(updated);
+      await logActivity("تحديث حسابات الصرافات", "الصرافات", "تم تحديث حسابات تحويل الصرافات");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "حدث خطأ أثناء حفظ الحسابات";
+      toast.error(message);
+    }
+  };
 
   const zones = dbZones || [];
   const currencies = dbRates || [];
@@ -144,8 +156,8 @@ const AdminDelivery = () => {
           <TabsContent value="exchanges" className="space-y-3">
             <StoreAccountsAdminTab
               exchanges={yemenExchanges}
-              accounts={accounts}
-              onUpdateAccounts={setAccounts}
+              accounts={dbAccounts || []}
+              onUpdateAccounts={handleUpdateAccounts}
             />
           </TabsContent>
         </Tabs>

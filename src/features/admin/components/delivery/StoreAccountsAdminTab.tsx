@@ -21,6 +21,7 @@ export const StoreAccountsAdminTab: React.FC<StoreAccountsAdminTabProps> = ({
   const [editingExchange, setEditingExchange] = useState<string | null>(null);
   const [accountNameInput, setAccountNameInput] = useState("");
   const [accountNumInput, setAccountNumInput] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
 
   return (
     <Card>
@@ -54,8 +55,9 @@ export const StoreAccountsAdminTab: React.FC<StoreAccountsAdminTabProps> = ({
                       setEditingExchange(null);
                     } else {
                       setEditingExchange(exchange.id);
-                      setAccountNameInput(account?.accountName || "مؤسسة قطع غيار اليمن");
+                      setAccountNameInput(account?.accountName || "");
                       setAccountNumInput(account?.accountNumber === "—" ? "" : account?.accountNumber || "");
+                      setPhoneInput(account?.phone || "");
                     }
                   }}
                 >
@@ -86,25 +88,32 @@ export const StoreAccountsAdminTab: React.FC<StoreAccountsAdminTabProps> = ({
                         placeholder="أدخل رقم الحساب..."
                       />
                     </div>
+                    <div>
+                      <Label className="text-[10px]">رقم هاتف الحوالة</Label>
+                      <Input
+                        value={phoneInput}
+                        onChange={(e) => setPhoneInput(e.target.value)}
+                        className="h-7 text-xs font-mono mt-1"
+                        dir="ltr"
+                        placeholder="7XXXXXXXX"
+                      />
+                    </div>
                   </div>
                   <Button
                     size="sm"
                     className="h-7 text-[11px] gap-1 w-full"
                     onClick={() => {
-                      const updated = accounts.map((acc) => {
-                        if (acc.exchangeId === exchange.id) {
-                          return {
-                            ...acc,
-                            accountName: accountNameInput.trim() || "مؤسسة قطع غيار اليمن",
-                            accountNumber: accountNumInput.trim() || "—",
-                          };
-                        }
-                        return acc;
-                      });
+                      const existing = accounts.find((acc) => acc.exchangeId === exchange.id);
+                      const next: StoreAccount = {
+                        exchangeId: exchange.id,
+                        accountName: accountNameInput.trim(),
+                        accountNumber: accountNumInput.trim() || "—",
+                        phone: phoneInput.trim(),
+                      };
+                      const updated = existing
+                        ? accounts.map((acc) => (acc.exchangeId === exchange.id ? next : acc))
+                        : [...accounts, next];
                       onUpdateAccounts(updated);
-                      try {
-                        localStorage.setItem("store_accounts", JSON.stringify(updated));
-                      } catch {}
                       toast.success(`تم حفظ حساب ${exchange.name} بنجاح`);
                       setEditingExchange(null);
                     }}
@@ -116,7 +125,7 @@ export const StoreAccountsAdminTab: React.FC<StoreAccountsAdminTabProps> = ({
                 <div className="grid grid-cols-2 gap-1.5 text-[10px] p-1.5 rounded-lg bg-muted/30">
                   <div>
                     <p className="text-muted-foreground">اسم الحساب</p>
-                    <p className="font-medium text-foreground">{account?.accountName || "مؤسسة قطع غيار اليمن"}</p>
+                    <p className="font-medium text-foreground">{account?.accountName || "غير مضبوط"}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">رقم الحساب</p>

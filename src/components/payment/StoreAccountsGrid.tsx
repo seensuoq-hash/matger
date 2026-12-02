@@ -1,12 +1,14 @@
 import { useMemo } from "react";
 import ClientDataGrid, { ClientGridColumn } from "@/components/ui/ClientDataGrid";
-import { yemenExchanges, storeAccounts, StoreAccount } from "@/data/yemenData";
+import { yemenExchanges, StoreAccount } from "@/data/yemenData";
+import { useStoreAccounts } from "@/hooks/useStoreAccounts";
 
 interface StoreAccountsGridProps {
   onSelectExchange: (exchangeId: string) => void;
 }
 
 export const StoreAccountsGrid = ({ onSelectExchange }: StoreAccountsGridProps) => {
+  const { data: storeAccounts = [] } = useStoreAccounts();
   const gridColumns: ClientGridColumn<StoreAccount>[] = useMemo(
     () => [
       {
@@ -86,6 +88,17 @@ export const StoreAccountsGrid = ({ onSelectExchange }: StoreAccountsGridProps) 
     ],
     [onSelectExchange]
   );
+
+  if (storeAccounts.length === 0) {
+    return (
+      <div className="bg-card rounded-2xl border border-border p-6 text-center shadow-sm">
+        <p className="text-sm font-bold text-foreground">حسابات التحويل غير متاحة حالياً</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          لم يتم ضبط حسابات الصرافات بعد. للمساعدة تواصل معنا من صفحة المحادثة.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm">

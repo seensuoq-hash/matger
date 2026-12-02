@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShieldCheck, Truck, Headphones, RotateCcw, CreditCard, Mail, Phone, MapPin } from "lucide-react";
+import { ShieldCheck, Truck, Headphones, RotateCcw, CreditCard, MessageCircle } from "lucide-react";
 
 const DesktopFooter = () => {
   return (
@@ -62,18 +62,10 @@ const DesktopFooter = () => {
               منصتك الذكية لقطع غيار السيارات الأصلية والبديلة عالية الجودة. مطابقة دقيقة برقم الهيكل وشحن موثوق لكافة المدن.
             </p>
             <div className="space-y-2 text-xs text-muted-foreground pt-1">
-              <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
-                <bdi dir="ltr">+967 771 234 567</bdi>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span>support@autoparts-hub.com</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span>صنعاء / عدن / الرياض</span>
-              </div>
+              <Link to="/chat" className="flex items-center gap-2 hover:text-foreground transition-colors">
+                <MessageCircle className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>خدمة العملاء عبر محادثة الدعم داخل المتجر</span>
+              </Link>
             </div>
           </div>
 

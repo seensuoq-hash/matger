@@ -14,7 +14,7 @@ export const ChatHeader = ({ onBack }: ChatHeaderProps) => {
         </button>
         <div className="text-center">
           <h1 className="text-sm font-bold">الدعم الفني والمبيعات</h1>
-          <p className="text-[10px] opacity-80">● متصل الآن للإجابة</p>
+          <p className="text-[10px] opacity-80">اترك رسالتك وسيتم الرد عليها هنا</p>
         </div>
         <div className="w-5" />
       </header>
@@ -31,7 +31,7 @@ export const ChatHeader = ({ onBack }: ChatHeaderProps) => {
           <div>
             <h2 className="text-base font-bold text-foreground">فريق خدمة العملاء والدعم الفني</h2>
             <p className="text-xs text-muted-foreground">
-              متواجدون على مدار الساعة لمساعدتك في اختيار قطع الغيار وتتبع طلباتك
+              فريق الدعم يستقبل استفساراتك حول قطع الغيار وتتبع الطلبات
             </p>
           </div>
         </div>

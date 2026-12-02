@@ -1,6 +1,6 @@
 import React from "react";
 import { Banknote, Building2, Smartphone, Check } from "lucide-react";
-import { storeAccounts } from "@/data/yemenData";
+import { useStoreAccounts } from "@/hooks/useStoreAccounts";
 import { ExchangeSelectorGrid } from "./yemen-payment/ExchangeSelectorGrid";
 import { ExchangeAccountDetails } from "./yemen-payment/ExchangeAccountDetails";
 import { SenderReceiptForm } from "./yemen-payment/SenderReceiptForm";
@@ -42,6 +42,7 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
   onCopyText,
   showCodOption = true,
 }) => {
+  const { data: storeAccounts = [] } = useStoreAccounts();
   const selectedAccount = selectedExchange
     ? storeAccounts.find((a) => a.exchangeId === selectedExchange)
     : null;
@@ -129,6 +130,15 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
             onSelectExchange={onSelectExchange}
           />
 
+          {selectedExchange && !selectedAccount && (
+            <div className="bg-muted/40 border border-border rounded-xl p-3.5 text-center space-y-1 animate-fade-in">
+              <p className="text-xs font-bold text-foreground">التحويل عبر هذه الشبكة غير متاح حالياً</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                يمكنك اختيار الدفع عند الاستلام، أو التواصل مع الدعم من صفحة المحادثة لإتمام طلبك.
+              </p>
+            </div>
+          )}
+
           {selectedAccount && (
             <ExchangeAccountDetails
               selectedAccount={selectedAccount}
@@ -139,7 +149,7 @@ export const YemenPaymentSelector: React.FC<YemenPaymentSelectorProps> = ({
             />
           )}
 
-          {selectedExchange && (
+          {selectedExchange && selectedAccount && (
             <SenderReceiptForm
               senderName={senderName}
               onSenderNameChange={onSenderNameChange}
