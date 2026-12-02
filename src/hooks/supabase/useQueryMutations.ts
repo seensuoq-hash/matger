@@ -66,7 +66,7 @@ export async function logActivity(action: string, category: string, details: str
       details,
       user_id: userId,
       actor_email: userEmail,
-    });
+    } as any);
   } catch (err) {
     console.error("logActivity failed:", err);
   }

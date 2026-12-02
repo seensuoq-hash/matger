@@ -1,5 +1,6 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Download } from "lucide-react";
 
 interface TopProductItem {
   name: string;
@@ -9,13 +10,20 @@ interface TopProductItem {
 
 interface TopProductsCardProps {
   topProducts: TopProductItem[];
+  onExport?: () => void;
 }
 
-export const TopProductsCard: React.FC<TopProductsCardProps> = ({ topProducts }) => {
+export const TopProductsCard: React.FC<TopProductsCardProps> = ({ topProducts, onExport }) => {
   return (
     <Card>
-      <CardHeader className="pb-1 px-3 pt-2">
+      <CardHeader className="pb-1 px-3 pt-2 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-[11px] font-semibold">الأكثر مبيعاً</CardTitle>
+        {onExport && (
+          <button onClick={onExport} aria-label="تصدير"
+            className="text-muted-foreground hover:text-foreground transition-colors">
+            <Download className="h-3.5 w-3.5" />
+          </button>
+        )}
       </CardHeader>
       <CardContent className="space-y-1.5 px-3 pb-2">
         {topProducts.length === 0 ? (

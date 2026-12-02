@@ -18,10 +18,10 @@ export const toCsv = (arr: any[]): string => {
 };
 
 export const exportSuperAdminData = async (
-  filename: string,
-  category: string,
   data: any[],
-  format: "json" | "csv"
+  filename: string,
+  format: "json" | "csv",
+  category: string
 ) => {
   if (!data || data.length === 0) {
     toast.error("لا توجد بيانات متاحة للتصدير حالياً");
