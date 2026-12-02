@@ -1,14 +1,17 @@
-import { ArrowRight, Moon, Sun, Bell, Globe, Shield, Trash2, ChevronLeft } from "lucide-react";
+import { ArrowRight, Moon, Sun, Bell, Globe, Shield, Trash2, ChevronLeft, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { Switch } from "@/components/ui/switch";
 
 import { toast } from "sonner";
+import { isPromoTheme, togglePromoTheme } from "@/lib/brandTheme";
 
 const Settings = () => {
   const navigate = useNavigate();
   const [darkMode, setDarkMode] = useState(document.documentElement.classList.contains("dark"));
+  const [promo, setPromo] = useState(isPromoTheme());
+  const togglePromo = () => setPromo(togglePromoTheme());
   
   const [settings, setSettings] = useState(() => {
     try {
@@ -68,6 +71,16 @@ const Settings = () => {
                 </div>
               </div>
               <Switch checked={darkMode} onCheckedChange={toggleDark} />
+            </div>
+            <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+              <div className="flex items-center gap-3">
+                <Sparkles className="w-5 h-5 text-[#FF8C00]" />
+                <div>
+                  <p className="text-sm font-bold text-foreground">الهوية الترويجية (Seen Promo)</p>
+                  <p className="text-xs text-muted-foreground">تصميم مطابق لهوية سين المرسلة، مع إبقاء التصميم الحالي كخيار</p>
+                </div>
+              </div>
+              <Switch checked={promo} onCheckedChange={togglePromo} />
             </div>
           </div>
 

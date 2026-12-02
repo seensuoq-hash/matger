@@ -14,7 +14,7 @@ export const HomeMobileTopBar = ({
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-3 pt-2 pb-4 rounded-b-2xl animate-fade-in">
+      <header className="md:hidden bg-primary text-primary-foreground px-3 pt-2 pb-4 rounded-b-2xl animate-fade-in promo-header">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
             <img src="/logo-mark.png" alt="سين" className="w-7 h-7 rounded-lg" />

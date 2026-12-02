@@ -87,7 +87,7 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
       {/* Pricing Box */}
       <div className="bg-muted/40 border border-border rounded-xl p-3 md:p-4 space-y-1.5 md:space-y-2">
         <div className="flex items-baseline gap-3">
-          <span className="text-xl md:text-3xl font-black text-foreground">
+          <span className="text-xl md:text-3xl font-black text-foreground promo-price">
             SAR {product.price.toFixed(2)}
           </span>
           {product.oldPrice && (
@@ -153,7 +153,7 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
           <button
             onClick={onAddToCart}
             disabled={!product.inStock}
-            className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 px-4 md:py-3.5 md:px-6 rounded-xl hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
+            className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 px-4 md:py-3.5 md:px-6 rounded-xl hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98] disabled:opacity-50 promo-cta"
           >
             أضف إلى السلة — SAR {(product.price * qty).toFixed(2)}
           </button>

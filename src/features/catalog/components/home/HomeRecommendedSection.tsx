@@ -36,7 +36,7 @@ export const HomeRecommendedSection = ({
           <div
             key={item.id}
             onClick={() => onNavigate(`/product/${item.id}`)}
-            className="bg-card rounded-xl border border-border/80 shadow-sm p-2 w-full cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
+            className="bg-card rounded-xl border border-border/80 shadow-sm p-2 w-full cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between promo-card"
           >
             <div>
               <div className="w-full h-16 md:h-36 bg-secondary rounded-lg flex items-center justify-center mb-2 relative overflow-hidden">
@@ -46,7 +46,7 @@ export const HomeRecommendedSection = ({
                   className="h-12 md:h-28 object-contain transition-transform group-hover:scale-105"
                 />
                 {item.discount && (
-                  <span className="absolute top-2 right-2 text-[10px] md:text-xs bg-destructive text-destructive-foreground font-bold px-2 py-0.5 rounded">
+                  <span className="absolute top-2 right-2 text-[10px] md:text-xs bg-destructive text-destructive-foreground font-bold px-2 py-0.5 rounded promo-badge">
                     -{item.discount}%
                   </span>
                 )}
@@ -75,13 +75,13 @@ export const HomeRecommendedSection = ({
                 </div>
               )}
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
-                <span className="text-sm md:text-base font-black text-foreground whitespace-nowrap">{item.price} ر.س</span>
+                <span className="text-sm md:text-base font-black text-foreground whitespace-nowrap promo-price">{item.price} ر.س</span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onAddToCart(item);
                   }}
-                  className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 min-h-[36px] rounded-lg hover:bg-primary/90 transition-all active:scale-95 w-full md:w-auto whitespace-nowrap"
+                  className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 min-h-[36px] rounded-lg hover:bg-primary/90 transition-all active:scale-95 w-full md:w-auto whitespace-nowrap promo-cta"
                 >
                   أضف للسلة
                 </button>
