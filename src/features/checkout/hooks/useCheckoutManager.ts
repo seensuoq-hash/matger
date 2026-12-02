@@ -194,6 +194,7 @@ export const useCheckoutManager = () => {
     total,
     totalItems,
     deliveryFee,
+    zone,
     format,
     currency,
     setCurrencyCode,
