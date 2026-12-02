@@ -31,7 +31,7 @@ export const HomeRecommendedSection = ({
         </button>
       </div>
 
-      <div className={`grid gap-3 md:grid-cols-4 md:gap-5 ${products.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+      <div className={`grid gap-3 md:grid-cols-4 md:gap-5 grid-cols-2`}>
         {products.map((item) => (
           <div
             key={item.id}
