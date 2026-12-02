@@ -68,7 +68,7 @@ export const ChatInputBar = ({
           <button
             type="submit"
             disabled={!input.trim() || sending}
-            className="p-3 bg-primary text-primary-foreground rounded-xl active:scale-95 disabled:opacity-40 transition-all hover:bg-primary/90"
+            className="p-3 bg-primary text-primary-foreground rounded-xl active:scale-95 disabled:opacity-40 transition-all hover:bg-primary/90 promo-cta"
           >
             {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </button>

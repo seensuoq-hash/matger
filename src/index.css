@@ -220,3 +220,45 @@ html[data-brand-theme="promo"] .promo-trust-item {
   color: hsl(219 81% 23%);
 }
 html[data-brand-theme="promo"] .promo-trust-item svg { color: hsl(33 100% 50%); }
+
+/* Promo: category tiles become brand circles everywhere */
+html[data-brand-theme="promo"] .promo-cat-circle { border-radius: 9999px; }
+
+/* Promo: user chat bubble in brand blue gradient */
+html[data-brand-theme="promo"] .promo-bubble-user {
+  background: linear-gradient(135deg, hsl(211 100% 45%) 0%, hsl(219 81% 32%) 100%) !important;
+  color: #fff !important;
+}
+html[data-brand-theme="promo"] .promo-bubble-user span { color: hsl(0 0% 100% / 0.75) !important; }
+
+/* Promo: avatar / icon tile in navy-blue gradient */
+html[data-brand-theme="promo"] .promo-avatar {
+  background: linear-gradient(135deg, hsl(219 81% 25%) 0%, hsl(211 100% 42%) 100%) !important;
+  color: #fff !important;
+}
+html[data-brand-theme="promo"] .promo-avatar svg { color: #fff !important; }
+
+/* Promo: active filter tab in navy-blue gradient */
+html[data-brand-theme="promo"] .promo-tab-active {
+  background: linear-gradient(135deg, hsl(219 81% 25%) 0%, hsl(211 100% 40%) 100%) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+
+/* Promo: orange accent text (loyalty points, highlights) */
+html[data-brand-theme="promo"] .promo-accent-text,
+html[data-brand-theme="promo"] .promo-accent-text svg,
+html[data-brand-theme="promo"] .promo-accent-text span { color: hsl(33 100% 45%) !important; }
+
+/* Promo: menu icons in brand blue */
+html[data-brand-theme="promo"] .promo-icon { color: hsl(211 100% 45%) !important; }
+
+/* Promo: admin sidebar brand block + active nav gradient */
+html[data-brand-theme="promo"] .promo-admin-brand {
+  background: linear-gradient(135deg, hsl(219 81% 18%) 0%, hsl(219 81% 30%) 60%, hsl(211 100% 40%) 100%);
+}
+html[data-brand-theme="promo"] .promo-admin-brand span,
+html[data-brand-theme="promo"] .promo-admin-brand svg { color: #fff !important; }
+html[data-brand-theme="promo"] .promo-admin-nav a.active {
+  background: linear-gradient(135deg, hsl(219 81% 25%) 0%, hsl(211 100% 40%) 100%) !important;
+}
