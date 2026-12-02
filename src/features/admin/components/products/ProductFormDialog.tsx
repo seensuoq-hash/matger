@@ -176,6 +176,52 @@ const ProductFormDialog = ({
             </div>
           </div>
         </div>
+        <div className="space-y-1">
+          <Label className="text-[11px]">صور إضافية (اختياري)</Label>
+          <div className="p-2 rounded-lg border border-border bg-muted/20 space-y-2">
+            <div className="flex flex-wrap gap-2">
+              {form.extraImages.map((url) => (
+                <div key={url} className="relative">
+                  <img src={url} alt="" className="w-12 h-12 object-cover rounded-md border" />
+                  <button
+                    type="button"
+                    disabled={saving}
+                    className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[10px] leading-4 text-center"
+                    onClick={() => setForm((f) => ({ ...f, extraImages: f.extraImages.filter((u) => u !== url) }))}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              {form.extraFiles.map((file, i) => (
+                <div key={file.name + i} className="relative">
+                  <img src={URL.createObjectURL(file)} alt="" className="w-12 h-12 object-cover rounded-md border" />
+                  <button
+                    type="button"
+                    disabled={saving}
+                    className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[10px] leading-4 text-center"
+                    onClick={() => setForm((f) => ({ ...f, extraFiles: f.extraFiles.filter((_, k) => k !== i) }))}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={saving}
+              className="text-xs file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 disabled:opacity-50"
+              onChange={(e) => {
+                const picked = Array.from(e.target.files || []).filter((f) => f.size <= 5 * 1024 * 1024);
+                if (picked.length !== (e.target.files?.length || 0)) alert("حجم الصورة يجب أن يكون أقل من 5 ميجابايت");
+                setForm((f) => ({ ...f, extraFiles: [...f.extraFiles, ...picked] }));
+                e.target.value = "";
+              }}
+            />
+          </div>
+        </div>
         <div className="flex items-center justify-between p-2 rounded-lg bg-muted/50">
           <Label className="text-xs">متوفر في المخزون</Label>
           <Switch

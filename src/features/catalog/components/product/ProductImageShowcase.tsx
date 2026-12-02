@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
 import ShareButton from "@/components/shared/ShareButton";
 
@@ -6,6 +6,7 @@ interface ProductImageShowcaseProps {
   product: {
     name: string;
     image: string;
+    extraImages?: string[];
     price: number;
     oem: string;
     discount?: number;
@@ -19,15 +20,38 @@ export const ProductImageShowcase: React.FC<ProductImageShowcaseProps> = ({
   isFavorite,
   onToggleFavorite,
 }) => {
+  const images = [product.image, ...(product.extraImages || [])].filter(
+    (u, i, a) => !!u && a.indexOf(u) === i
+  );
+  const [active, setActive] = useState(0);
+  useEffect(() => setActive(0), [product.image]);
+  const current = images[active] || product.image;
   return (
     <div className="bg-card border border-border rounded-2xl p-3 md:p-8 flex items-center justify-center relative shadow-sm">
       <div className="aspect-[16/10] md:aspect-square w-full flex items-center justify-center overflow-hidden">
         <img
-          src={product.image}
+          src={current}
           alt={product.name}
           className="max-h-44 md:max-h-80 object-contain"
         />
       </div>
+      {images.length > 1 && (
+        <div className="absolute bottom-2 inset-x-0 flex justify-center gap-2" dir="ltr">
+          {images.map((u, i) => (
+            <button
+              key={u}
+              type="button"
+              onClick={() => setActive(i)}
+              className={`w-10 h-10 md:w-12 md:h-12 rounded-md border bg-background overflow-hidden ${
+                i === active ? "border-primary ring-2 ring-primary/40" : "border-border opacity-80"
+              }`}
+              aria-label={`صورة ${i + 1}`}
+            >
+              <img src={u} alt="" loading="lazy" className="w-full h-full object-contain" />
+            </button>
+          ))}
+        </div>
+      )}
       {product.discount && (
         <span className="absolute top-3 right-3 md:top-4 md:right-4 bg-destructive text-destructive-foreground text-xs font-black px-2.5 py-1 rounded-md shadow-sm">
           خصم {product.discount}%

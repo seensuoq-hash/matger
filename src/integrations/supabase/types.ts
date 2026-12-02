@@ -489,6 +489,7 @@ export type Database = {
           discount: number | null
           id: string
           image_url: string | null
+          extra_images: string[]
           in_stock: boolean
           min_stock: number
           name: string
@@ -510,6 +511,7 @@ export type Database = {
           discount?: number | null
           id?: string
           image_url?: string | null
+          extra_images?: string[]
           in_stock?: boolean
           min_stock?: number
           name: string
@@ -531,6 +533,7 @@ export type Database = {
           discount?: number | null
           id?: string
           image_url?: string | null
+          extra_images?: string[]
           in_stock?: boolean
           min_stock?: number
           name?: string

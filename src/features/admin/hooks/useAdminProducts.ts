@@ -39,6 +39,7 @@ export const useAdminProducts = () => {
     rating: Number(p.rating),
     reviews: p.reviews_count,
     image: p.image_url || "/placeholder.svg",
+    extraImages: p.extra_images || [],
     compat: p.compat || [],
     inStock: p.in_stock,
   }));
@@ -85,6 +86,8 @@ export const useAdminProducts = () => {
       inStock: product.inStock,
       image: product.image || "",
       imageFile: null,
+      extraImages: product.extraImages || [],
+      extraFiles: [],
     });
     setErrors({});
     setDialogOpen(true);
@@ -104,6 +107,12 @@ export const useAdminProducts = () => {
         imageUrl = await uploadToStorage("product-images", form.imageFile, "products");
       }
 
+      const extraUploaded: string[] = [];
+      for (const f of form.extraFiles) {
+        extraUploaded.push(await uploadToStorage("product-images", f, "products"));
+      }
+      const extra_images = [...form.extraImages, ...extraUploaded];
+
       const compat = form.compat
         .split("\n")
         .map((s) => s.trim())
@@ -121,6 +130,7 @@ export const useAdminProducts = () => {
         compat,
         in_stock: form.inStock,
         image_url: imageUrl,
+        extra_images,
       };
 
       if (editingProduct) {

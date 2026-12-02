@@ -19,6 +19,7 @@ export function mapDbProduct(p: ProductRow): Product {
     rating: Number(p.rating) || 0,
     reviews: p.reviews_count || 0,
     image: p.image_url || "/placeholder.svg",
+    extraImages: p.extra_images || [],
     compat: p.compat || [],
     inStock: p.in_stock ?? true,
   };
