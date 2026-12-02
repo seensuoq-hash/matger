@@ -24,7 +24,7 @@ export const WeeklyDealsGrid = ({
           {deals.length} قطع متوفرة بعروض خاصة
         </span>
       </div>
-      <div className={`grid md:grid-cols-3 lg:grid-cols-4 gap-4 ${deals.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+      <div className={`grid md:grid-cols-3 lg:grid-cols-4 gap-4 grid-cols-2`}>
         {deals.map((item) => (
           <div
             key={item.id}
