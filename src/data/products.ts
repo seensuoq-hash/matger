@@ -15,6 +15,7 @@ export interface Product {
   rating: number;
   reviews: number;
   image: string;
+  extraImages?: string[];
   compat: string[];
   inStock: boolean;
   isFavorite?: boolean;
