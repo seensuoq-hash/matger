@@ -50,6 +50,22 @@ const Index = () => {
         onNavigate={navigate}
       />
 
+      {/* Promo hero (visible only in the Seen promo brand theme) */}
+      <div className="promo-hero md:hidden mx-3 mt-3 animate-fade-in-up" dir="rtl">
+        <div className="promo-hero-card p-5 flex items-center justify-between gap-3">
+          <div className="space-y-2">
+            <p className="text-lg font-black leading-snug">جودة أصلية<br />وأداء يدوم</p>
+            <button
+              onClick={() => navigate("/search")}
+              className="promo-cta text-xs font-bold px-4 py-2 rounded-full shadow-md active:scale-95 transition-transform"
+            >
+              تسوق الآن
+            </button>
+          </div>
+          <img src="/logo-mark.png" alt="سين" className="w-16 h-16 rounded-2xl shadow-lg shrink-0" />
+        </div>
+      </div>
+
       {/* Mobile Vehicle Select Floating Card */}
       <div
         onClick={() => navigate("/vehicle-select")}
