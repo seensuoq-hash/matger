@@ -33,7 +33,7 @@ export const WeeklyDealsGrid = ({
           >
             <div>
               <div className="w-full aspect-[4/3] md:aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2.5 relative overflow-hidden">
-                <img src={item.image} alt={item.name} className="w-3/4 h-3/4 object-contain" />
+                <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-3/4 h-3/4 object-contain" />
                 {item.discount && (
                   <span className="absolute top-1.5 right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">
                     -{item.discount}%

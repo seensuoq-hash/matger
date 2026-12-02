@@ -20,7 +20,7 @@ export const SearchResultListView: React.FC<SearchResultListViewProps> = ({
           className="bg-card rounded-xl border border-border shadow-sm p-4 flex gap-4 cursor-pointer hover:border-primary/50 transition-all items-center"
         >
           <div className="w-24 h-24 bg-secondary rounded-lg flex items-center justify-center shrink-0 relative">
-            <img src={item.image} alt={item.name} className="w-20 h-20 object-contain" />
+            <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-20 h-20 object-contain" />
             {item.discount && (
               <span className="absolute top-1 right-1 bg-destructive text-destructive-foreground text-[8px] font-bold px-1 py-0.5 rounded">
                 -{item.discount}%
