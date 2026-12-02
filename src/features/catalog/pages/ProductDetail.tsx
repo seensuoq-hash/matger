@@ -220,19 +220,19 @@ const ProductDetail: React.FC = () => {
 
       {/* Mobile Sticky Action Bar */}
       <div
-        className="md:hidden sticky bottom-[var(--bottom-nav-height)] bg-card border-t border-border px-4 py-3 flex gap-3"
+        className="md:hidden sticky bottom-[var(--bottom-nav-height)] bg-card border-t border-border px-3 py-2.5 flex gap-2.5"
         dir="rtl"
       >
         <button
           onClick={handleAddToCart}
           disabled={!product.inStock}
-          className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-3 rounded-xl transition-transform active:scale-[0.97] shadow-md disabled:opacity-50"
+          className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 rounded-xl transition-transform active:scale-[0.97] shadow-md disabled:opacity-50"
         >
           أضف للسلة — SAR {(product.price * qty).toFixed(2)}
         </button>
         <button
           onClick={() => navigate("/quote-request")}
-          className="flex-1 border-2 border-primary text-primary font-bold text-sm py-3 rounded-xl transition-transform active:scale-[0.97]"
+          className="flex-1 border-2 border-primary text-primary font-bold text-sm py-2.5 rounded-xl transition-transform active:scale-[0.97]"
         >
           طلب عرض سعر
         </button>

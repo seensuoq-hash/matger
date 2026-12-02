@@ -89,6 +89,12 @@
   * {
     @apply border-border;
   }
+  html {
+    /* Slightly denser type/spacing scale on phones: all rem-based sizes shrink ~6% */
+    @media (max-width: 767px) {
+      font-size: 15px;
+    }
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
