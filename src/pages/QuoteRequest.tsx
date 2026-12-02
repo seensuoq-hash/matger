@@ -91,7 +91,11 @@ const QuoteRequest: React.FC = () => {
         photo_url: photoUrl,
       });
       if (error) throw error;
+      toast.success("تم إرسال طلب التسعير بنجاح، سنراجعه ونرد عليك قريباً");
       setSubmitted(true);
+      setForm({ make: "", model: "", year: "", partName: "", oem: "", notes: "", qty: "1" });
+      setPhotoFile(null);
+      setPhotoPreview(null);
       setActiveTab("history");
     } catch (err: any) {
       toast.error(err.message || "تعذر إرسال الطلب");
@@ -103,7 +107,7 @@ const QuoteRequest: React.FC = () => {
   return (
     <AppLayout>
       {/* Mobile Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      <header className="md:hidden bg-primary text-primary-foreground promo-header px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button onClick={() => navigate(-1)} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
           <ArrowRight className="w-5 h-5" />
         </button>
@@ -163,7 +167,7 @@ const QuoteRequest: React.FC = () => {
           onClick={() => setActiveTab("new")}
           className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
             activeTab === "new"
-              ? "bg-primary text-primary-foreground border-primary shadow-sm"
+              ? "bg-primary text-primary-foreground border-primary shadow-sm promo-tab-active"
               : "bg-card text-muted-foreground border-border"
           }`}
         >
@@ -174,7 +178,7 @@ const QuoteRequest: React.FC = () => {
           onClick={() => setActiveTab("history")}
           className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
             activeTab === "history"
-              ? "bg-primary text-primary-foreground border-primary shadow-sm"
+              ? "bg-primary text-primary-foreground border-primary shadow-sm promo-tab-active"
               : "bg-card text-muted-foreground border-border"
           }`}
         >
@@ -186,7 +190,7 @@ const QuoteRequest: React.FC = () => {
       {activeTab === "history" ? (
         <QuoteHistoryTable quotes={myQuotes} loading={loadingQuotes} />
       ) : (
-        <div className="md:grid md:grid-cols-12 md:gap-8 items-start" dir="rtl">
+        <div className="pb-24 md:pb-0 md:grid md:grid-cols-12 md:gap-8 items-start" dir="rtl">
           <div className="md:col-span-8 space-y-6">
             <QuoteRequestForm
               form={form}
@@ -206,11 +210,11 @@ const QuoteRequest: React.FC = () => {
 
       {/* Mobile Sticky CTA */}
       {activeTab === "new" && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-card border-t border-border z-10">
+        <div className="md:hidden fixed bottom-[var(--bottom-nav-height)] left-0 right-0 p-3 bg-card/95 backdrop-blur border-t border-border z-10">
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="w-full bg-primary text-primary-foreground font-bold text-base py-3 rounded-xl active:scale-[0.98] transition-transform shadow-md flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full bg-primary text-primary-foreground font-bold text-sm py-3 rounded-xl active:scale-[0.98] transition-transform shadow-md flex items-center justify-center gap-2 disabled:opacity-60 promo-cta"
           >
             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />} إرسال
             طلب عرض السعر

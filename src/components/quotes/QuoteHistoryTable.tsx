@@ -135,7 +135,7 @@ export const QuoteHistoryTable: React.FC<QuoteHistoryTableProps> = ({ quotes, lo
         searchPlaceholder="بحث باسم القطعة أو المركبة أو كود OEM..."
         enableExport={true}
         exportFileName="عروض_اسعار_العميل"
-        loading={loadingQuotes}
+        loading={loading}
         emptyMessage="لا توجد طلبات تسعير سابقة"
         emptyDescription="يمكنك إرسال طلب تسعير لقطع نادرة بالضغط على زر طلب جديد"
       />
