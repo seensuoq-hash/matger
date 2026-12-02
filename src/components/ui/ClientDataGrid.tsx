@@ -1,71 +1,12 @@
-import React, { useState, useRef, useCallback, ReactNode, KeyboardEvent, useMemo } from "react";
+import React, { useState, useRef, useCallback, KeyboardEvent, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import {
-  ChevronUp,
-  ChevronDown,
-  ChevronsUpDown,
-  Download,
-  Search,
-  Maximize2,
-  Minimize2,
-  Table as TableIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import type { ClientGridColumn, ClientDataGridProps } from "./client-data-grid/types";
+import { exportGridToCSV } from "./client-data-grid/exportCsv";
+import { SkeletonRow } from "./client-data-grid/SkeletonRow";
+import { GridToolbar } from "./client-data-grid/GridToolbar";
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
-export interface ClientGridColumn<T = any> {
-  key: string;
-  header: ReactNode;
-  cell: (row: T, rowIdx: number) => ReactNode;
-  width?: string;
-  align?: "right" | "left" | "center";
-  sortable?: boolean;
-  className?: string;
-  exportValue?: (row: T) => string | number;
-}
-
-export interface ClientDataGridProps<T = any> {
-  columns: ClientGridColumn<T>[];
-  data: T[];
-  rowKey: (row: T) => string | number;
-  title?: string;
-  subtitle?: string;
-  emptyMessage?: string;
-  emptyDescription?: string;
-  onRowClick?: (row: T) => void;
-  rowClassName?: (row: T, idx: number) => string;
-  scrollable?: boolean;
-  maxHeight?: string;
-  loading?: boolean;
-  searchable?: boolean;
-  searchPlaceholder?: string;
-  searchFilter?: (row: T, term: string) => boolean;
-  enableExport?: boolean;
-  exportFileName?: string;
-  showToolbar?: boolean;
-  toolbarExtra?: ReactNode;
-  footerContent?: ReactNode;
-  compact?: boolean;
-}
-
-// ─── Skeleton row ──────────────────────────────────────────────────────────────
-const SkeletonRow = ({ colCount }: { colCount: number }) => (
-  <>
-    {Array.from({ length: 5 }).map((_, i) => (
-      <tr key={i} className="border-b border-border/50">
-        {Array.from({ length: colCount }).map((_, j) => (
-          <td key={j} className="px-3.5 py-3 border-r border-border/30 last:border-r-0">
-            <div
-              className="h-4 rounded bg-muted/60 animate-pulse"
-              style={{ width: `${60 + ((j * 17 + i * 11) % 35)}%` }}
-            />
-          </td>
-        ))}
-      </tr>
-    ))}
-  </>
-);
+export type { ClientGridColumn, ClientDataGridProps };
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 export function ClientDataGrid<T = any>({
@@ -164,46 +105,7 @@ export function ClientDataGrid<T = any>({
     });
   }, [filteredData, sortKey, sortDir, columns]);
 
-  // Export to CSV with UTF-8 BOM for Microsoft Excel compatibility
-  const handleExportCSV = () => {
-    if (sortedData.length === 0) {
-      toast.error("لا توجد بيانات لتصديرها");
-      return;
-    }
-
-    try {
-      const headers = columns.map((col) =>
-        typeof col.header === "string" ? col.header : col.key
-      );
-
-      const rows = sortedData.map((row) =>
-        columns.map((col) => {
-          let val: any = "";
-          if (col.exportValue) {
-            val = col.exportValue(row);
-          } else {
-            val = (row as any)[col.key] ?? "";
-          }
-          const str = String(val).replace(/"/g, '""');
-          return `"${str}"`;
-        }).join(",")
-      );
-
-      const csvContent = "\uFEFF" + [headers.map((h) => `"${h}"`).join(","), ...rows].join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `${exportFileName}_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      toast.success("تم تصدير الجدول إلى ملف Excel (CSV) بنجاح");
-    } catch (err) {
-      toast.error("حدث خطأ أثناء تصدير الملف");
-    }
-  };
+  const handleExportCSV = () => exportGridToCSV(columns, sortedData, exportFileName);
 
   const alignClass = (col: ClientGridColumn) =>
     col.align === "left"
@@ -222,71 +124,19 @@ export function ClientDataGrid<T = any>({
     >
       {/* ── Optional Toolbar / Title Header ────────────────────────────── */}
       {(title || searchable || enableExport || showToolbar || toolbarExtra) && (
-        <div className="p-3.5 sm:p-4 border-b border-border/70 bg-muted/25 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {title && (
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
-                <TableIcon className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug">
-                  {title}
-                </h3>
-                {subtitle && (
-                  <p className="text-[11px] text-muted-foreground">{subtitle}</p>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap mr-auto sm:mr-0">
-            {searchable && (
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full h-8.5 rounded-lg bg-background border border-border/80 pr-8 pl-3 text-xs outline-none focus:border-primary transition-colors"
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-            )}
-
-            {toolbarExtra}
-
-            {enableExport && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportCSV}
-                className="h-8.5 text-xs font-semibold gap-1.5 border-border hover:bg-background hover:text-primary"
-                title="تصدير بصيغة إكسل"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">تصدير إكسل</span>
-              </Button>
-            )}
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsFullscreen((prev) => !prev)}
-              className="h-8.5 w-8.5 p-0 text-muted-foreground hover:text-foreground"
-              title={isFullscreen ? "تصغير" : "ملء الشاشة"}
-            >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </Button>
-          </div>
-        </div>
+        <GridToolbar
+          title={title}
+          subtitle={subtitle}
+          searchable={searchable}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder={searchPlaceholder}
+          toolbarExtra={toolbarExtra}
+          enableExport={enableExport}
+          onExport={handleExportCSV}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+        />
       )}
 
       {/* ── Table Container ────────────────────────────────────────────── */}
