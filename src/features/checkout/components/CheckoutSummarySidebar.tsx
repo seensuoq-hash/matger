@@ -68,7 +68,7 @@ export const CheckoutSummarySidebar: React.FC<CheckoutSummarySidebarProps> = ({
         <button
           onClick={onNext}
           disabled={submitting}
-          className="w-full py-2.5 md:py-3.5 bg-primary text-primary-foreground font-bold text-sm rounded-xl shadow-md hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="w-full py-2.5 md:py-3.5 bg-primary text-primary-foreground font-bold text-sm rounded-xl shadow-md hover:bg-primary/90 transition-colors disabled:opacity-50 promo-cta"
         >
           {submitting
             ? "جاري الإرسال..."

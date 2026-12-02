@@ -1,4 +1,4 @@
-import { ChevronLeft, Loader2, Car } from "lucide-react";
+import { ChevronLeft, Loader2, Car, ShieldCheck, RotateCcw, Headphones } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { useCart } from "@/contexts/CartContext";
@@ -63,6 +63,22 @@ const Index = () => {
             </button>
           </div>
           <img src="/logo-mark.png" alt="سين" className="w-16 h-16 rounded-2xl shadow-lg shrink-0" />
+        </div>
+      </div>
+
+      {/* Promo trust row (visible only in the Seen promo brand theme) */}
+      <div className="promo-hero md:hidden mx-3 mt-2 grid grid-cols-3 gap-2" dir="rtl">
+        <div className="promo-trust-item">
+          <ShieldCheck className="w-4 h-4" />
+          <span>دفع آمن</span>
+        </div>
+        <div className="promo-trust-item">
+          <RotateCcw className="w-4 h-4" />
+          <span>إرجاع سهل</span>
+        </div>
+        <div className="promo-trust-item">
+          <Headphones className="w-4 h-4" />
+          <span>دعم فني</span>
         </div>
       </div>
 

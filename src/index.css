@@ -195,3 +195,28 @@ html[data-brand-theme="promo"] .promo-badge {
   background-color: hsl(33 100% 50%);
   color: #fff;
 }
+
+/* Promo: category circles and trust row */
+html[data-brand-theme="promo"] .promo-cat-circle {
+  background: #fff;
+  border: 1px solid hsl(214 30% 90%);
+  box-shadow: 0 3px 10px -4px hsl(219 81% 23% / 0.18);
+}
+html[data-brand-theme="promo"] .promo-cat-circle svg,
+html[data-brand-theme="promo"] .promo-cat-circle span {
+  color: hsl(211 100% 45%);
+}
+html[data-brand-theme="promo"] .promo-trust-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  background: #fff;
+  border: 1px solid hsl(214 30% 90%);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.25rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: hsl(219 81% 23%);
+}
+html[data-brand-theme="promo"] .promo-trust-item svg { color: hsl(33 100% 50%); }

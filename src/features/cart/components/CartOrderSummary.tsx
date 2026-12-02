@@ -75,7 +75,7 @@ export const CartOrderSummary: React.FC<CartOrderSummaryProps> = ({
               />
               <button
                 onClick={handleApplyCoupon}
-                className="bg-primary text-primary-foreground text-xs font-bold px-4 rounded-lg hover:bg-primary/90 transition-all"
+                className="bg-primary text-primary-foreground text-xs font-bold px-4 rounded-lg hover:bg-primary/90 transition-all promo-cta"
               >
                 تطبيق
               </button>
@@ -111,14 +111,14 @@ export const CartOrderSummary: React.FC<CartOrderSummaryProps> = ({
         </div>
         <div className="border-t border-border pt-3 flex justify-between items-baseline">
           <span className="text-sm font-bold text-foreground">المبلغ الإجمالي</span>
-          <span className="text-xl font-black text-primary">SAR {total.toFixed(2)}</span>
+          <span className="text-xl font-black text-primary promo-price">SAR {total.toFixed(2)}</span>
         </div>
       </div>
 
       {/* Desktop Checkout CTA */}
       <button
         onClick={() => navigate("/checkout")}
-        className="w-full bg-primary text-primary-foreground font-bold text-sm py-3.5 rounded-xl hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]"
+        className="w-full bg-primary text-primary-foreground font-bold text-sm py-3.5 rounded-xl hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98] promo-cta"
       >
         المتابعة إلى الدفع — SAR {total.toFixed(2)}
       </button>
