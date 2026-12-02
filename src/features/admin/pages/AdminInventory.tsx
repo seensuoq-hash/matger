@@ -40,9 +40,9 @@ const AdminInventory = () => {
     name: p.name,
     sku: p.sku,
     category: p.category,
-    currentStock: p.stock_qty,
-    minStock: p.min_stock,
-    maxStock: p.min_stock * 10,
+    currentStock: p.stock_qty ?? 0,
+    minStock: p.min_stock ?? 0,
+    maxStock: (p.min_stock ?? 0) * 10,
     status: getStatus(p.stock_qty, p.min_stock),
   }));
 
@@ -58,7 +58,7 @@ const AdminInventory = () => {
   const pagination = usePagination(filtered, { pageSize: 8 });
   const outOfStock = items.filter((i) => i.status === "نفد المخزون").length;
   const lowStock = items.filter((i) => i.status === "مخزون منخفض").length;
-  const totalValue = items.reduce((a, i) => a + i.currentStock, 0);
+  const totalValue = items.reduce((a, i) => a + (Number(i.currentStock) || 0), 0);
 
   const handleAdjust = async () => {
     if (!adjustDialog || !adjustQty || parseInt(adjustQty) <= 0) {
