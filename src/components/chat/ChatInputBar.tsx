@@ -28,7 +28,7 @@ export const ChatInputBar = ({
   return (
     <>
       {/* Quick Replies */}
-      <div className="px-4 md:px-6 py-2 border-t border-border/50 bg-background/50 flex gap-2 overflow-x-auto">
+      <div className="px-4 md:px-6 py-2 border-t border-border/50 bg-background/50 flex gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {quickReplies.map((reply) => (
           <button
             key={reply}

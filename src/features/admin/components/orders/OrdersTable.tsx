@@ -125,12 +125,50 @@ const OrdersTable = ({ orders, onViewOrder, loading }: Props) => {
     },
   ];
 
+  const mobileCard = (order: Order) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono font-bold text-primary text-xs">{order.id}</span>
+        <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${statusColorMap[order.status]}`}>
+          {order.status}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-foreground truncate">{order.customer}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">{order.customerType} • {order.city}</p>
+        </div>
+        <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
+          {order.total.toLocaleString("ar-SA")} ر.س
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/50">
+        <div className="text-[10px] text-muted-foreground">
+          {order.date} • {order.paymentMethod}
+          <span className={`mr-1.5 px-1.5 py-0.5 rounded-full font-medium ${paymentStatusColor[order.paymentStatus]}`}>
+            {order.paymentStatus}
+          </span>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-muted-foreground hover:text-primary shrink-0"
+          title="عرض التفاصيل"
+          onClick={(e) => { e.stopPropagation(); onViewOrder(order); }}
+        >
+          <Eye className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <AdminDataGrid<Order>
       columns={cols}
       data={orders}
       rowKey={(o) => o.id}
       onRowClick={onViewOrder}
+      mobileCard={mobileCard}
       emptyMessage="لا توجد طلبات مطابقة"
       emptyDescription="جرب تغيير البحث أو الفلتر"
       loading={loading}

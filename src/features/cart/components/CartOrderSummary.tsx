@@ -8,7 +8,7 @@ interface CartOrderSummaryProps {
   discount: number;
   discountAmount: number;
   coupon: string | null;
-  shipping: number;
+  shipping: number | null;
   vat: number;
   total: number;
   applyCoupon: (code: string) => Promise<boolean>;
@@ -102,7 +102,7 @@ export const CartOrderSummary: React.FC<CartOrderSummaryProps> = ({
         <div className="flex justify-between">
           <span className="text-muted-foreground">تكلفة الشحن والتوصيل</span>
           <span className="font-semibold text-foreground">
-            {shipping === 0 ? "مجاني" : `SAR ${shipping.toFixed(2)}`}
+            {shipping === null ? "يُحدد عند إتمام الطلب" : shipping === 0 ? "مجاني" : `SAR ${shipping.toFixed(2)}`}
           </span>
         </div>
         <div className="flex justify-between">

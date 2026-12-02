@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
@@ -29,6 +29,29 @@ const Addresses = () => {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", city: "صنعاء", detail: "", phone: "" });
   const [viewMode, setViewMode] = useState<"cards" | "grid">("cards");
+
+  const [profileAddress, setProfileAddress] = useState<Address | null>(null);
+
+  useEffect(() => {
+    if (!user || (dbAddresses && dbAddresses.length > 0)) return;
+    supabase
+      .from("profiles")
+      .select("full_name,phone,city,address")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data && (data.city || data.address || data.full_name)) {
+          setProfileAddress({
+            id: "profile",
+            name: data.full_name || "العنوان الأساسي",
+            city: data.city || "",
+            detail: data.address || "",
+            phone: data.phone || "",
+            isDefault: false,
+          });
+        }
+      });
+  }, [user, dbAddresses]);
 
   const addresses: Address[] = (dbAddresses || []).map((a) => ({
     id: a.id,
@@ -142,6 +165,24 @@ const Addresses = () => {
                 formatCurrency={format}
               />
             ))}
+          </div>
+        )}
+
+        {addresses.length === 0 && profileAddress && !showForm && (
+          <div className="mb-6">
+            <p className="text-xs font-bold text-muted-foreground mb-2">العنوان المستخدم حالياً في الطلبات (من ملفك الشخصي):</p>
+            <div className="bg-card rounded-2xl p-4 shadow-sm border border-primary/30">
+              <div className="flex items-center gap-2 mb-1.5">
+                <MapPin className="w-4 h-4 text-primary" />
+                <span className="font-bold text-foreground text-sm">{profileAddress.name}</span>
+              </div>
+              <p className="text-sm font-semibold text-foreground mb-1">
+                {profileAddress.city}{profileAddress.detail ? `، ${profileAddress.detail}` : ""}
+              </p>
+              {profileAddress.phone && (
+                <p className="text-xs text-muted-foreground"><bdi dir="ltr">+967 {profileAddress.phone}</bdi></p>
+              )}
+            </div>
           </div>
         )}
 
