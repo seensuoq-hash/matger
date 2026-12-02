@@ -33,7 +33,7 @@ export const HomeDealsSection = ({ deals, onNavigate }: HomeDealsSectionProps) =
             className="bg-card rounded-xl border border-border shadow-sm p-4 cursor-pointer hover:border-primary/50 transition-all flex items-center gap-4"
           >
             <div className="w-24 h-24 bg-secondary rounded-lg flex items-center justify-center shrink-0">
-              <img src={item.image} alt={item.name} className="h-20 object-contain" />
+              <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="h-20 object-contain" />
             </div>
             <div className="flex-1 min-w-0">
               <h4 className="text-xs md:text-sm font-bold line-clamp-2 mb-1">{item.name}</h4>

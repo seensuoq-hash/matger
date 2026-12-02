@@ -40,7 +40,7 @@ export const HomeRecommendedSection = ({
           >
             <div>
               <div className="w-full h-16 md:h-36 bg-secondary rounded-lg flex items-center justify-center mb-2 relative overflow-hidden">
-                <img
+                <img loading="lazy" decoding="async"
                   src={item.image}
                   alt={item.name}
                   className="h-12 md:h-28 object-contain transition-transform group-hover:scale-105"

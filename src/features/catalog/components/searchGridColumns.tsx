@@ -26,7 +26,7 @@ export const getSearchGridColumns = ({
     exportValue: (item) => item.name,
     cell: (item) => (
       <div className="flex items-center gap-3 py-1">
-        <img
+        <img loading="lazy" decoding="async"
           src={item.image}
           alt={item.name}
           className="w-10 h-10 object-contain rounded-lg border border-border/60 bg-secondary shrink-0"

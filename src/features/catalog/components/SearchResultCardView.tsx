@@ -25,7 +25,7 @@ export const SearchResultCardView: React.FC<SearchResultCardViewProps> = ({
           <div>
             <div className="relative">
               <div className="w-full aspect-[4/3] md:aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2 overflow-hidden">
-                <img
+                <img loading="lazy" decoding="async"
                   src={item.image}
                   alt={item.name}
                   className="w-3/4 h-3/4 md:w-3/4 md:h-3/4 object-contain transition-transform group-hover:scale-105"
