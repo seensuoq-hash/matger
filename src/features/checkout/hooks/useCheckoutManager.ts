@@ -1,33 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { useDeliveryZones, useUserAddresses } from "@/hooks/useSupabaseQuery";
-import { supabase } from "@/integrations/supabase/client";
-import { uploadToStorage } from "@/lib/storage";
-import { yemenExchanges } from "@/data/yemenData";
+import { useDeliveryZones } from "@/hooks/useSupabaseQuery";
 import { toast } from "sonner";
+import { useCheckoutAddresses, CheckoutAddress } from "./useCheckoutAddresses";
+import { mapZones, computeCheckoutTotals } from "./checkoutTotals";
+import { submitOrder } from "./submitOrder";
 
-export interface CheckoutAddress {
-  id: string;
-  name: string;
-  city: string;
-  detail: string;
-  phone: string;
-  isDefault: boolean;
-}
+export type { CheckoutAddress };
 
 export const useCheckoutManager = () => {
   const navigate = useNavigate();
   const { items, subtotal, coupon, discount, discountAmount, clearCart } = useCart();
   const { format, currency, setCurrencyCode } = useCurrency();
-  const { user } = useAuth();
+  const { user, addresses, selectedAddress, setSelectedAddress, selectedAddr } =
+    useCheckoutAddresses();
   const { data: dbZones } = useDeliveryZones();
-  const { data: savedAddresses } = useUserAddresses(user?.id);
 
-  const [addresses, setAddresses] = useState<CheckoutAddress[]>([]);
-  const [selectedAddress, setSelectedAddress] = useState("default");
   const [selectedPayment, setSelectedPayment] = useState("cod");
   const [selectedExchange, setSelectedExchange] = useState<string | null>(null);
   const [transferType, setTransferType] = useState<"name" | "account">("name");
@@ -40,55 +30,13 @@ export const useCheckoutManager = () => {
   const [copied, setCopied] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (savedAddresses && savedAddresses.length > 0) {
-      setAddresses(
-        savedAddresses.map((a) => ({
-          id: a.id,
-          name: a.recipient_name || a.title,
-          city: a.city,
-          detail: a.address_detail,
-          phone: a.phone,
-          isDefault: a.is_default,
-        }))
-      );
-      const def = savedAddresses.find((a) => a.is_default) || savedAddresses[0];
-      if (def) setSelectedAddress(def.id);
-    } else if (user) {
-      supabase
-        .from("profiles")
-        .select("full_name,phone,city,address")
-        .eq("id", user.id)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data && (data.city || data.address || data.full_name)) {
-            setAddresses([
-              {
-                id: "default",
-                name: data.full_name || "العنوان الأساسي",
-                city: data.city || "صنعاء",
-                detail: data.address || "",
-                phone: data.phone || "",
-                isDefault: true,
-              },
-            ]);
-          }
-        });
-    }
-  }, [user, savedAddresses]);
-
-  const selectedAddr = addresses.find((a) => a.id === selectedAddress) || addresses[0];
-  const zones = (dbZones || []).map((z: any) => ({
-    city: z.city,
-    fee: Number(z.fee),
-    freeAbove: Number(z.free_above || 0),
-    estimatedDays: z.estimated_days,
-  }));
-  const zone = zones.find((z) => z.city === selectedAddr?.city);
-  const deliveryFee = zone ? (subtotal >= zone.freeAbove ? 0 : zone.fee) : 25;
-  const afterDiscount = subtotal - discountAmount;
-  const vat = afterDiscount * 0.15;
-  const total = afterDiscount + deliveryFee + vat;
+  const zones = mapZones(dbZones);
+  const { zone, deliveryFee, afterDiscount, vat, total } = computeCheckoutTotals(
+    zones,
+    selectedAddr?.city,
+    subtotal,
+    discountAmount
+  );
   const totalItems = items.reduce((sum, i) => sum + i.qty, 0);
 
   const copyToClipboard = (text: string, label: string) => {
@@ -120,39 +68,19 @@ export const useCheckoutManager = () => {
 
     setSubmitting(true);
     try {
-      const payMethod =
-        selectedPayment === "cod"
-          ? "كاش"
-          : transferType === "name"
-          ? "تحويل صرافة"
-          : "حساب صرافة";
-      const exchangeName = selectedExchange
-        ? yemenExchanges.find((e) => e.id === selectedExchange)?.name
-        : null;
-
-      let uploadedReceiptUrl: string | null = null;
-      if (receiptFile) {
-        toast.info("جارِ رفع إشعار التحويل بأمان...");
-        uploadedReceiptUrl = await uploadToStorage("receipts", receiptFile, user?.id || "orders");
-      }
-
-      const { data: orderRes, error: rpcError } = await supabase.rpc("create_order_securely", {
-        p_items: items.map((i) => ({ product_id: i.product.id, qty: i.qty })),
-        p_customer_name: selectedAddr?.name || "عميل",
-        p_phone: selectedAddr?.phone || "",
-        p_city: selectedAddr?.city || "صنعاء",
-        p_address: selectedAddr?.detail || "",
-        p_payment_method: payMethod,
-        p_coupon_code: coupon || null,
-        p_exchange_name: exchangeName,
-        p_sender_name: senderName || null,
-        p_sender_phone: senderPhone || null,
-        p_receipt_url: uploadedReceiptUrl,
-        p_notes: notes || null,
+      const { orderData, payMethod } = await submitOrder({
+        items,
+        selectedAddr,
+        selectedPayment,
+        transferType,
+        selectedExchange,
+        senderName,
+        senderPhone,
+        receiptFile,
+        notes,
+        coupon,
+        userId: user?.id,
       });
-
-      if (rpcError) throw rpcError;
-      const orderData = orderRes as any;
 
       clearCart();
       navigate("/order-confirmation", {
