@@ -85,7 +85,7 @@ export const SecurityAuditTab: React.FC<SecurityAuditTabProps> = ({
               لتفعيل MFA لجميع المشرفين، أضف عمود{' '}
               <code className="bg-amber-500/20 px-1 rounded">mfa_enabled</code> في Supabase Dashboard
               وفعّل <code className="bg-amber-500/20 px-1 rounded">Auth → Multi-Factor</code>.
-              حالياً الاعتماد على قائمة <code className="bg-amber-500/20 px-1 rounded">SUPER_ADMIN_EMAILS</code>.
+              صلاحيات المشرفين تعتمد على دور قاعدة البيانات (<code className="bg-amber-500/20 px-1 rounded">user_roles</code>) فقط.
             </p>
           </div>
 

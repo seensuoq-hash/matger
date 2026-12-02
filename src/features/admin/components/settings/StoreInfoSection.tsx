@@ -61,7 +61,7 @@ export const StoreInfoSection = ({
               className="h-8 text-xs"
               value={storeInfo.name}
               onChange={(e) => onUpdate("name", e.target.value)}
-              placeholder="مثال: مؤسسة قطع غيار اليمن"
+              placeholder="مثال: سين | Seen"
             />
           </div>
           <div className="space-y-1.5">

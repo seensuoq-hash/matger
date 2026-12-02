@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuth, isSuperAdminEmail } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useFeatureFlag } from "@/hooks/useFeatureFlags";
 import { Wrench, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ export const MaintenanceGuard = ({ children }: { children: ReactNode }) => {
 
   if (loading) return <>{children}</>;
 
-  const effectiveAdmin = user ? (isAdmin || isSuperAdmin || isSuperAdminEmail(user.email)) : false;
+  const effectiveAdmin = user ? (isAdmin || isSuperAdmin) : false;
 
   if (maintenanceMode && !effectiveAdmin) {
     const isAllowed =

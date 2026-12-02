@@ -16,8 +16,10 @@ export const HomeMobileTopBar = ({
       {/* Mobile Top Header */}
       <header className="md:hidden bg-primary text-primary-foreground px-3 pt-2 pb-4 rounded-b-2xl animate-fade-in">
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <span>SAR</span>
+          <div className="flex items-center gap-1.5">
+            <img src="/logo-mark.png" alt="سين" className="w-7 h-7 rounded-lg" />
+            <span className="text-sm font-black">سين</span>
+            <span className="text-[10px] opacity-70 font-medium">SAR</span>
           </div>
           <div className="flex items-center gap-3">
             {compareCount > 0 && (

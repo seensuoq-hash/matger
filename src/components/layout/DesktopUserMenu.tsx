@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { User, ChevronDown, Crown, LayoutDashboard, LogOut } from "lucide-react";
-import { useAuth, isSuperAdminEmail } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,9 +42,9 @@ export const DesktopUserMenu = () => {
           <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {(isAdmin || isSuperAdmin || isSuperAdminEmail(user.email)) && (
+        {(isAdmin || isSuperAdmin) && (
           <>
-            {(isSuperAdmin || isSuperAdminEmail(user.email)) && (
+            {isSuperAdmin && (
               <DropdownMenuItem
                 onClick={() => navigate("/admin/super-admin")}
                 className="text-xs cursor-pointer font-bold text-amber-500 hover:text-amber-600"

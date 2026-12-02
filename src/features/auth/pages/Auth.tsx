@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Eye, EyeOff, Phone, Lock, User, ArrowLeft, Mail, Wrench } from "lucide-react";
+import { Eye, EyeOff, Phone, Lock, User, ArrowLeft, Mail } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useAuth, isSuperAdminEmail } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ const Auth = () => {
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      if (isSuperAdmin || isSuperAdminEmail(user.email)) {
+      if (isSuperAdmin) {
         localStorage.setItem("is_admin_user", "true");
         navigate("/admin/super-admin", { replace: true });
         return;
@@ -48,22 +48,13 @@ const Auth = () => {
           await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         }
         toast.success("تم إنشاء الحساب بنجاح!");
-        if (isSuperAdminEmail(cleanEmail)) {
-          localStorage.setItem("is_admin_user", "true");
-          navigate("/admin/super-admin", { replace: true });
-        } else {
-          navigate(from || "/");
-        }
+        navigate(from || "/");
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
         toast.success("تم تسجيل الدخول بنجاح!");
-        if (isSuperAdminEmail(cleanEmail) || isSuperAdminEmail(data.user?.email)) {
-          localStorage.setItem("is_admin_user", "true");
-          navigate("/admin/super-admin", { replace: true });
-        } else {
-          navigate(from || (isAdmin ? "/admin" : "/"));
-        }
+        // Admins are redirected by the effect above once the DB role resolves.
+        navigate(from || "/");
       }
     } catch (error: any) {
       toast.error(error.message || "حدث خطأ");
@@ -105,11 +96,9 @@ const Auth = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="text-center">
-            <div className="w-12 h-12 md:w-16 md:h-16 bg-primary-foreground/20 rounded-2xl flex items-center justify-center mx-auto mb-2 md:mb-3 shadow-inner">
-              <Wrench className="w-6 h-6 md:w-8 md:h-8" />
-            </div>
-            <h1 className="text-xl md:text-2xl font-black mb-1">قطع غيار اليمن</h1>
-            <p className="text-sm opacity-85">بوابتك لقطع غيار السيارات الأصلية والمعتمدة</p>
+            <img src="/logo-mark.png" alt="سين | Seen" className="w-14 h-14 md:w-20 md:h-20 rounded-2xl mx-auto mb-2 md:mb-3 shadow-lg" />
+            <h1 className="text-xl md:text-2xl font-black mb-1">سين | Seen</h1>
+            <p className="text-sm opacity-85">قطع غيار السيارات بكل ثقة</p>
           </div>
         </div>
 

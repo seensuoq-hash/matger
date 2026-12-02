@@ -42,15 +42,13 @@ const DesktopNavbar = () => {
         <div className="flex items-center justify-between gap-6">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg shadow-sm group-hover:opacity-95 transition-opacity">
-              <Car className="w-5 h-5" />
-            </div>
+            <img src="/logo-mark.png" alt="سين | Seen" className="w-10 h-10 rounded-xl shadow-sm group-hover:opacity-95 transition-opacity" />
             <div>
               <div className="text-lg font-black tracking-tight text-foreground flex items-center gap-1">
-                <span>قطع غيار</span>
-                <span className="text-primary text-xs font-bold bg-primary/10 px-1.5 py-0.5 rounded">HUB</span>
+                <span>سين</span>
+                <span className="text-primary text-xs font-bold bg-primary/10 px-1.5 py-0.5 rounded">Seen</span>
               </div>
-              <p className="text-[10px] text-muted-foreground font-medium">المنصة الشاملة لقطع السيارات</p>
+              <p className="text-[10px] text-muted-foreground font-medium">قطع غيار السيارات بكل ثقة</p>
             </div>
           </Link>
 
