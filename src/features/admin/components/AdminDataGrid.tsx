@@ -1,51 +1,21 @@
-import React, { useState, useRef, useCallback, ReactNode, KeyboardEvent } from "react";
+import React, { useState, useRef, useCallback, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import type { GridColumn, AdminDataGridProps } from "./admin-data-grid/types";
+import { SkeletonRow } from "./admin-data-grid/Skeletons";
+import { EmptyState } from "./admin-data-grid/EmptyState";
+import { MobileCards } from "./admin-data-grid/MobileCards";
+import { useGridSort } from "./admin-data-grid/useGridSort";
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
-export interface GridColumn<T = any> {
-  key: string;
-  header: ReactNode;
-  cell: (row: T, rowIdx: number) => ReactNode;
-  width?: string;
-  align?: "right" | "left" | "center";
-  sortable?: boolean;
-  className?: string;
-}
+export type { GridColumn, AdminDataGridProps };
 
-export interface AdminDataGridProps<T = any> {
-  columns: GridColumn<T>[];
-  data: T[];
-  rowKey: (row: T) => string | number;
-  emptyMessage?: string;
-  emptyDescription?: string;
-  onRowClick?: (row: T) => void;
-  rowClassName?: (row: T, idx: number) => string;
-  mobileCard?: (row: T, rowIdx: number) => ReactNode;
-  scrollable?: boolean;
-  maxHeight?: string;
-  loading?: boolean;
-}
+const alignClass = (col: GridColumn) =>
+  col.align === "left"
+    ? "text-left"
+    : col.align === "center"
+    ? "text-center"
+    : "text-right";
 
-// ─── Skeleton row ──────────────────────────────────────────────────────────────
-const SkeletonRow = ({ colCount }: { colCount: number }) => (
-  <>
-    {Array.from({ length: 6 }).map((_, i) => (
-      <tr key={i} className="border-b border-border/50">
-        {Array.from({ length: colCount }).map((_, j) => (
-          <td key={j} className="px-3 py-3 border-r border-border/30 last:border-r-0">
-            <div
-              className="h-4 rounded bg-muted/60 animate-pulse"
-              style={{ width: `${55 + (j * 13 + i * 7) % 40}%` }}
-            />
-          </td>
-        ))}
-      </tr>
-    ))}
-  </>
-);
-
-// ─── Main component ────────────────────────────────────────────────────────────
 function AdminDataGrid<T = any>({
   columns,
   data,
@@ -59,21 +29,9 @@ function AdminDataGrid<T = any>({
   maxHeight,
   loading = false,
 }: AdminDataGridProps<T>) {
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const { sortKey, sortDir, handleSort, sortedData } = useGridSort(data, columns);
   const [focusedRow, setFocusedRow] = useState<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const handleSort = useCallback((key: string) => {
-    setSortKey(prev => {
-      if (prev === key) {
-        setSortDir(d => (d === "asc" ? "desc" : "asc"));
-        return key;
-      }
-      setSortDir("asc");
-      return key;
-    });
-  }, []);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTableRowElement>, rowIdx: number) => {
@@ -99,65 +57,22 @@ function AdminDataGrid<T = any>({
     [data, onRowClick]
   );
 
-  const sortedData = React.useMemo(() => {
-    if (!sortKey) return data;
-    const col = columns.find(c => c.key === sortKey);
-    if (!col?.sortable) return data;
-    return [...data].sort((a: any, b: any) => {
-      const va = a[sortKey] ?? "";
-      const vb = b[sortKey] ?? "";
-      const cmp = String(va).localeCompare(String(vb), "ar", { numeric: true });
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-  }, [data, sortKey, sortDir, columns]);
-
-  const alignClass = (col: GridColumn) =>
-    col.align === "left"
-      ? "text-left"
-      : col.align === "center"
-      ? "text-center"
-      : "text-right";
-
   const emptyBlock = (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center text-3xl">
-        📭
-      </div>
-      <p className="font-semibold text-sm text-foreground">{emptyMessage}</p>
-      <p className="text-xs text-muted-foreground">{emptyDescription}</p>
-    </div>
+    <EmptyState message={emptyMessage} description={emptyDescription} />
   );
 
   return (
     <>
     {mobileCard && (
-      <div className="md:hidden space-y-2.5">
-        {loading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-border/60 bg-card p-3.5 space-y-2">
-              <div className="h-4 rounded bg-muted/60 animate-pulse w-2/3" />
-              <div className="h-3 rounded bg-muted/60 animate-pulse w-1/2" />
-              <div className="h-3 rounded bg-muted/60 animate-pulse w-1/3" />
-            </div>
-          ))
-        ) : sortedData.length === 0 ? (
-          <div className="rounded-lg border border-border/60 bg-card">{emptyBlock}</div>
-        ) : (
-          sortedData.map((row, ri) => (
-            <div
-              key={rowKey(row)}
-              onClick={() => onRowClick?.(row)}
-              className={cn(
-                "rounded-xl border border-border/60 bg-card p-3.5 shadow-sm",
-                onRowClick && "cursor-pointer active:scale-[0.99] transition-transform",
-                rowClassName?.(row, ri)
-              )}
-            >
-              {mobileCard(row, ri)}
-            </div>
-          ))
-        )}
-      </div>
+      <MobileCards
+        data={sortedData}
+        rowKey={rowKey}
+        loading={loading}
+        emptyBlock={emptyBlock}
+        onRowClick={onRowClick}
+        rowClassName={rowClassName}
+        mobileCard={mobileCard}
+      />
     )}
     <div
       ref={gridRef}
@@ -228,15 +143,7 @@ function AdminDataGrid<T = any>({
             <SkeletonRow colCount={columns.length} />
           ) : sortedData.length === 0 ? (
             <tr>
-              <td colSpan={columns.length}>
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center text-3xl">
-                    📭
-                  </div>
-                  <p className="font-semibold text-sm text-foreground">{emptyMessage}</p>
-                  <p className="text-xs text-muted-foreground">{emptyDescription}</p>
-                </div>
-              </td>
+              <td colSpan={columns.length}>{emptyBlock}</td>
             </tr>
           ) : (
             sortedData.map((row, ri) => (
