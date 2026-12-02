@@ -49,9 +49,11 @@ export const CouponsGrid = ({
       cell: (coupon: any) => (
         <div>
           <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-            {coupon.discount_type === "percentage"
-              ? `${coupon.discount_value}%`
-              : `${coupon.discount_value} ر.س`}
+            {Number.isFinite(Number(coupon.discount_value))
+              ? coupon.discount_type === "percentage"
+                ? `${Number(coupon.discount_value)}%`
+                : `${Number(coupon.discount_value)} ر.س`
+              : "—"}
           </span>
           {Number(coupon.min_order) > 0 && (
             <p className="text-[9px] text-muted-foreground">فوق {coupon.min_order}</p>

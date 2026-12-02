@@ -38,7 +38,7 @@ const AdminCoupons = () => {
   const list = coupons || [];
   const pagination = usePagination(list, { pageSize: 8 });
   const activeCoupons = list.filter((c) => c.active).length;
-  const totalUsage = list.reduce((a, c) => a + c.used_count, 0);
+  const totalUsage = list.reduce((a, c) => a + (Number(c.used_count) || 0), 0);
   const expiredCoupons = list.filter((c) => c.expires_at && new Date(c.expires_at) < new Date()).length;
 
   const handleOpenAdd = () => {
