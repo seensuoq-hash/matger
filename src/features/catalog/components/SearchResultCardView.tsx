@@ -12,22 +12,22 @@ export const SearchResultCardView: React.FC<SearchResultCardViewProps> = ({
 }) => {
   return (
     <div
-      className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 px-4 md:px-0 pb-6"
+      className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 md:gap-4 px-3 md:px-0 pb-6"
       dir="rtl"
     >
       {items.map((item) => (
         <div
           key={item.id}
           onClick={() => onNavigate(`/product/${item.id}`)}
-          className="bg-card rounded-xl border border-border shadow-sm p-3.5 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
+          className="bg-card rounded-xl border border-border shadow-sm p-2.5 md:p-3.5 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
         >
           <div>
             <div className="relative">
-              <div className="w-full aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2.5 overflow-hidden">
+              <div className="w-full aspect-[4/3] md:aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2 overflow-hidden">
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-3/4 h-3/4 object-contain transition-transform group-hover:scale-105"
+                  className="w-3/4 h-3/4 md:w-3/4 md:h-3/4 object-contain transition-transform group-hover:scale-105"
                 />
               </div>
               {item.discount && (
