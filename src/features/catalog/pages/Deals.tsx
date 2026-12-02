@@ -58,7 +58,8 @@ const Deals = () => {
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : products.length === 0 ? (
+      ) : products.length === 0 ||
+        (flashDeals.length === 0 && weeklyDeals.length === 0 && !featuredCoupon) ? (
         <AdminEmptyState title="لا توجد عروض حالياً" description="ترقب أحدث التخفيضات قريباً" />
       ) : (
         <div className="px-4 md:px-0 space-y-8 pb-10" dir="rtl">
