@@ -1,4 +1,4 @@
-import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft, Wrench } from "lucide-react";
+import { ArrowRight, Shield, Truck, RotateCcw, Phone, Mail, MapPin, ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 
@@ -50,8 +50,8 @@ const About = () => {
       {/* Desktop Header */}
       <div className="hidden md:flex items-center justify-between pb-6 border-b border-border mb-6" dir="rtl">
         <div>
-          <h1 className="text-2xl font-black text-foreground">عن منصة أوتوبارتس هب</h1>
-          <p className="text-sm text-muted-foreground mt-1">المنصة الرائدة لتجارة وتوزيع قطع غيار السيارات الأصلية في الجمهورية اليمنية</p>
+          <h1 className="text-2xl font-black text-foreground">عن منصة سين</h1>
+          <p className="text-sm text-muted-foreground mt-1">قطع غيار السيارات بكل ثقة في الجمهورية اليمنية</p>
         </div>
         <button onClick={() => navigate(-1)} className="text-sm font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
           <ArrowRight className="w-4 h-4" /> رجوع
@@ -61,10 +61,8 @@ const About = () => {
       <div className="space-y-6 max-w-5xl mx-auto" dir="rtl">
         {/* App Hero Info */}
         <div className="bg-card rounded-2xl md:rounded-3xl p-6 md:p-10 border border-border shadow-sm text-center animate-fade-in">
-          <div className="w-20 h-20 bg-primary/10 text-primary rounded-3xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
-            <Wrench className="w-10 h-10" />
-          </div>
-          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-1">AutoParts Hub — قطع غيار السيارات اليمن</h2>
+          <img src="/logo-mark.png" alt="سين | Seen" className="w-20 h-20 rounded-3xl mx-auto mb-4 shadow-md" />
+          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-1">سين | Seen - قطع غيار السيارات</h2>
           <p className="text-xs font-bold text-primary mb-3">الإصدار المعتمد 2.4.0</p>
           <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             منصتك المتكاملة والموثوقة لشراء وتوريد قطع غيار السيارات الأصلية والمعتمدة. نربطك مباشرة بأكبر المستودعات والوكلاء في اليمن ودول الخليج، مع توفير ضمان استبدال وشحن سريع لجميع المحافظات اليمنية.

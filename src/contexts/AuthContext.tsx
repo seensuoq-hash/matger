@@ -2,21 +2,14 @@ import { createContext, useContext, useEffect, useState, useCallback, ReactNode 
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-export const SUPER_ADMIN_EMAILS = ["2030.karim2@gmail.com"];
-
-export const isSuperAdminEmail = (email?: string | null) => {
-  if (!email) return false;
-  return SUPER_ADMIN_EMAILS.includes(email.trim().toLowerCase());
-};
-
 /**
- * Convenience hook that returns the effective super-admin flag,
- * combining the DB-backed `isSuperAdmin` state and the static email allowlist.
- * Use this anywhere you need to gate super-admin only features.
+ * Convenience hook that returns the DB-backed super-admin flag.
+ * Admin access is gated purely on the user_roles table (via is_admin RPC /
+ * direct table read). No email allowlists ship in the client bundle.
  */
 export const useIsSuperAdmin = (): boolean => {
-  const { user, isSuperAdmin } = useAuth();
-  return isSuperAdmin || isSuperAdminEmail(user?.email);
+  const { isSuperAdmin } = useAuth();
+  return isSuperAdmin;
 };
 interface AuthContextType {
   user: User | null;
@@ -65,20 +58,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const checkRole = useCallback(async (userId: string, email?: string | null) => {
     try {
-      if (isSuperAdminEmail(email)) {
-        setIsAdmin(true);
-        setIsModerator(true);
-        setIsSuperAdmin(true);
-        localStorage.setItem("is_admin_user", "true");
-        return true;
-      }
-
       // 1. Direct SECURITY DEFINER check via is_admin RPC passing p_user_id
       const { data: adminRpc } = await (supabase.rpc as any)("is_admin", { p_user_id: userId });
       if (adminRpc === true) {
         setIsAdmin(true);
         setIsModerator(true);
-        setIsSuperAdmin(isSuperAdminEmail(email));
+        // The DB has no separate super_admin distinction in use: any row in
+        // user_roles with an admin-level role grants full admin UI access.
+        setIsSuperAdmin(true);
         localStorage.setItem("is_admin_user", "true");
         return true;
       }
@@ -91,9 +78,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (!error && data && data.length > 0) {
         const roles = data.map((r: { role: string }) => r.role);
-        const hasAdmin = roles.some((r) => r === "admin" || r === "super_admin") || isSuperAdminEmail(email);
-        const hasMod = roles.some((r) => r === "admin" || r === "super_admin" || r === "moderator") || isSuperAdminEmail(email);
-        const hasSuperAdmin = roles.some((r) => r === "super_admin") || isSuperAdminEmail(email);
+        const hasAdmin = roles.some((r) => r === "admin" || r === "super_admin");
+        const hasMod = roles.some((r) => r === "admin" || r === "super_admin" || r === "moderator");
+        const hasSuperAdmin = roles.some((r) => r === "admin" || r === "super_admin");
         setIsAdmin(hasAdmin);
         setIsModerator(hasMod);
         setIsSuperAdmin(hasSuperAdmin);
@@ -108,7 +95,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (claimed === true) {
         setIsAdmin(true);
         setIsModerator(true);
-        setIsSuperAdmin(isSuperAdminEmail(email));
+        setIsSuperAdmin(true);
         localStorage.setItem("is_admin_user", "true");
         return true;
       }
@@ -144,14 +131,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(newUser);
 
       if (newUser) {
-        if (isSuperAdminEmail(newUser.email)) {
-          setIsAdmin(true);
-          setIsModerator(true);
-          setIsSuperAdmin(true);
-          localStorage.setItem("is_admin_user", "true");
-          localStorage.setItem("is_moderator_user", "true");
-          localStorage.setItem("is_super_admin_user", "true");
-        }
         await checkRole(newUser.id, newUser.email);
       } else {
         setIsAdmin(false);

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Car, ShieldCheck, Truck, Headphones, RotateCcw, CreditCard, Mail, Phone, MapPin } from "lucide-react";
+import { ShieldCheck, Truck, Headphones, RotateCcw, CreditCard, Mail, Phone, MapPin } from "lucide-react";
 
 const DesktopFooter = () => {
   return (
@@ -55,13 +55,11 @@ const DesktopFooter = () => {
           {/* Column 1: Store Intro */}
           <div className="col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold">
-                <Car className="w-5 h-5" />
-              </div>
-              <span className="text-lg font-black">قطع غيار HUB</span>
+              <img src="/logo-mark.png" alt="سين | Seen" className="w-9 h-9 rounded-xl" />
+              <span className="text-lg font-black">سين | Seen</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              منصتك المتكاملة لتوريد وتوزيع قطع غيار السيارات الأصلية والبديلة عالية الجودة. نوفر مطابقة دقيقة برقم الهيكل وشحن موثوق لكافة المدن.
+              منصتك الذكية لقطع غيار السيارات الأصلية والبديلة عالية الجودة. مطابقة دقيقة برقم الهيكل وشحن موثوق لكافة المدن.
             </p>
             <div className="space-y-2 text-xs text-muted-foreground pt-1">
               <div className="flex items-center gap-2">
@@ -125,7 +123,7 @@ const DesktopFooter = () => {
       {/* Copyright Bar */}
       <div className="border-t border-border py-4 px-4 sm:px-6 lg:px-8 text-center text-xs text-muted-foreground bg-muted/30">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p>© {new Date().getFullYear()} قطع غيار HUB. جميع الحقوق محفوظة.</p>
+          <p>© {new Date().getFullYear()} سين | Seen. جميع الحقوق محفوظة.</p>
           <div className="flex items-center gap-4 text-xs">
             <Link to="/about" className="hover:text-foreground transition-colors">من نحن</Link>
             <Link to="/terms" className="hover:text-foreground transition-colors">الشروط والأحكام</Link>

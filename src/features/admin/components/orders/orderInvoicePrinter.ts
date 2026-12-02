@@ -9,8 +9,8 @@ export const printOrderInvoice = (order: Order) => {
   const win = window.open("", "_blank");
   if (!win) return;
 
-  win.document.write(`<html dir="rtl"><head><title>فاتورة ${order.id}</title><style>
-    body{font-family:system-ui,sans-serif;padding:32px;font-size:13px;color:#1a1a1a;max-width:700px;margin:0 auto}
+  win.document.write(`<html dir="rtl"><head><title>فاتورة ${order.id}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>
+    body{font-family:'Cairo',system-ui,sans-serif;padding:32px;font-size:13px;color:#1a1a1a;max-width:700px;margin:0 auto}
     .header{text-align:center;border-bottom:2px solid #333;padding-bottom:16px;margin-bottom:20px}
     .header h1{font-size:20px;margin:0 0 4px}
     .header p{color:#666;margin:2px 0;font-size:12px}
@@ -31,7 +31,7 @@ export const printOrderInvoice = (order: Order) => {
   </style></head><body>
     <div class="header">
       <h1>فاتورة ${order.id}</h1>
-      <p>مؤسسة قطع غيار اليمن</p>
+      <p>سين | Seen - قطع غيار السيارات بكل ثقة</p>
       <p>التاريخ: ${order.date}</p>
     </div>
     <div class="info-grid">
@@ -56,7 +56,7 @@ export const printOrderInvoice = (order: Order) => {
       <div class="row total-row"><span>الإجمالي</span><span>${order.total.toLocaleString()} ر.س</span></div>
     </div>
     ${order.notes ? `<div class="notes">📝 ${order.notes}</div>` : ""}
-    <div class="footer">شكراً لتعاملكم معنا • مؤسسة قطع غيار اليمن</div>
+    <div class="footer">شكراً لتعاملكم معنا • سين | Seen</div>
   </body></html>`);
   win.document.close();
   win.print();

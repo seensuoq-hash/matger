@@ -11,7 +11,7 @@ export const HomeHeroBanner = ({ onNavigate }: HomeHeroBannerProps) => {
         <div className="col-span-7 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">
             <Car className="w-3.5 h-3.5" />
-            <span>المنصة الرائدة لقطع غيار السيارات المعتمدة</span>
+            <span>سين | قطع غيار السيارات بكل ثقة</span>
           </div>
           <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
             اعثر على قطع الغيار المناسبة لسيارتك بدقة 100%
