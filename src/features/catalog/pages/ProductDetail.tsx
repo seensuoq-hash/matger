@@ -226,7 +226,7 @@ const ProductDetail: React.FC = () => {
         <button
           onClick={handleAddToCart}
           disabled={!product.inStock}
-          className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 rounded-xl transition-transform active:scale-[0.97] shadow-md disabled:opacity-50"
+          className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 rounded-xl transition-transform active:scale-[0.97] shadow-md disabled:opacity-50 promo-cta"
         >
           أضف للسلة — SAR {(product.price * qty).toFixed(2)}
         </button>

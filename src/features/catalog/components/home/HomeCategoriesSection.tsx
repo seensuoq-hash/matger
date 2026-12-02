@@ -41,7 +41,7 @@ export const HomeCategoriesSection = ({
             onClick={() => onNavigate(`/search?category=${cat.id}`)}
             className="flex flex-col items-center gap-2 shrink-0 group md:bg-card md:border md:border-border md:p-4 md:rounded-xl md:hover:border-primary/50 md:transition-all"
           >
-            <div className="w-14 h-14 md:w-16 md:h-16 rounded-full md:rounded-xl bg-card md:bg-secondary flex items-center justify-center overflow-hidden transition-all shadow-sm group-hover:shadow-md group-active:scale-95">
+            <div className="w-14 h-14 md:w-16 md:h-16 rounded-full md:rounded-xl bg-card md:bg-secondary flex items-center justify-center overflow-hidden transition-all shadow-sm group-hover:shadow-md group-active:scale-95 promo-cat-circle">
               {cat.icon ? (
                 <span className="text-2xl md:text-3xl">{cat.icon}</span>
               ) : (
