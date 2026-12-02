@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import ClientDataGrid, { ClientGridColumn } from "@/components/ui/ClientDataGrid";
 import { CartItem } from "@/contexts/CartContext";
 
@@ -17,8 +17,6 @@ export const CartItemList: React.FC<CartItemListProps> = ({
   updateQty,
   removeItem,
 }) => {
-  const navigate = useNavigate();
-
   const gridColumns: ClientGridColumn<CartItem>[] = useMemo(
     () => [
       {
@@ -41,13 +39,13 @@ export const CartItemList: React.FC<CartItemListProps> = ({
               className="w-10 h-10 object-contain rounded-lg border border-border/60 bg-secondary shrink-0"
             />
             <div className="min-w-0">
-              <span
-                onClick={() => navigate(`/product/${item.product.id}`)}
+              <Link
+                to={`/product/${item.product.id}`}
                 className="font-bold text-xs text-foreground hover:text-primary cursor-pointer transition-colors block truncate max-w-[220px]"
                 title={item.product.name}
               >
                 {item.product.name}
-              </span>
+              </Link>
               <span className="text-[10px] text-muted-foreground block truncate">
                 {item.product.brand || "قطع أصلية"}
               </span>
@@ -147,7 +145,7 @@ export const CartItemList: React.FC<CartItemListProps> = ({
         ),
       },
     ],
-    [navigate, removeItem, updateQty]
+    [removeItem, updateQty]
   );
 
   if (viewMode === "grid") {
