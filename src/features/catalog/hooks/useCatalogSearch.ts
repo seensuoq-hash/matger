@@ -99,6 +99,7 @@ export const useCatalogSearch = () => {
     inStockOnly,
     setInStockOnly,
     categories,
+    products,
     filtered,
     activeFilters,
     handleResetFilters,

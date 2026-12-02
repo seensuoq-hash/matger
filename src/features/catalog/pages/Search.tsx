@@ -25,6 +25,7 @@ const Search: React.FC = () => {
     inStockOnly,
     setInStockOnly,
     categories,
+    products,
     filtered,
     activeFilters,
     handleResetFilters,
@@ -62,6 +63,8 @@ const Search: React.FC = () => {
             onToggleInStock={() => setInStockOnly(!inStockOnly)}
             activeFiltersCount={activeFilters}
             onResetFilters={handleResetFilters}
+            totalProductsCount={products.length}
+            products={products}
           />
         </div>
 
@@ -86,6 +89,8 @@ const Search: React.FC = () => {
                 onToggleInStock={() => setInStockOnly(!inStockOnly)}
                 activeFiltersCount={activeFilters}
                 onResetFilters={handleResetFilters}
+                totalProductsCount={products.length}
+                products={products}
               />
 
               <div className="pt-3 border-t border-border">

@@ -1,16 +1,24 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Download } from "lucide-react";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 
 interface SalesByRegionChartProps {
   regionSales: { region: string; value: number; color: string }[];
+  onExport?: () => void;
 }
 
-export const SalesByRegionChart: React.FC<SalesByRegionChartProps> = ({ regionSales }) => {
+export const SalesByRegionChart: React.FC<SalesByRegionChartProps> = ({ regionSales, onExport }) => {
   return (
     <Card>
-      <CardHeader className="pb-1 px-3 pt-2">
+      <CardHeader className="pb-1 px-3 pt-2 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-[11px] font-semibold">حسب المنطقة</CardTitle>
+        {onExport && (
+          <button onClick={onExport} aria-label="تصدير"
+            className="text-muted-foreground hover:text-foreground transition-colors">
+            <Download className="h-3.5 w-3.5" />
+          </button>
+        )}
       </CardHeader>
       <CardContent className="px-1 pb-2">
         {regionSales.length === 0 ? (

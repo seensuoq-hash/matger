@@ -122,8 +122,8 @@ export const AdminSettings = () => {
               <StoreSettings
                 storeInfo={storeInfo}
                 setStoreInfo={setStoreInfo}
-                socials={socials as Record<string, string>}
-                setSocials={setSocials as React.Dispatch<React.SetStateAction<Record<string, string>>>}
+                socials={socials as unknown as Record<string, string>}
+                setSocials={setSocials as unknown as React.Dispatch<React.SetStateAction<Record<string, string>>>}
               />
             </TabsContent>
 
