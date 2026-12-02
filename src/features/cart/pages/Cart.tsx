@@ -23,10 +23,9 @@ const Cart: React.FC = () => {
   } = useCart();
   const [viewMode, setViewMode] = useState<"cards" | "grid">("cards");
 
-  const shipping = subtotal > 500 ? 0 : 25;
   const afterDiscount = subtotal - discountAmount;
   const vat = afterDiscount * 0.15;
-  const total = afterDiscount + shipping + vat;
+  const total = afterDiscount + vat;
 
   return (
     <AppLayout>
@@ -153,7 +152,7 @@ const Cart: React.FC = () => {
               discount={discount}
               discountAmount={discountAmount}
               coupon={coupon}
-              shipping={shipping}
+              shipping={null}
               vat={vat}
               total={total}
               applyCoupon={applyCoupon}

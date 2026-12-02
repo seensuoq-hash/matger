@@ -52,7 +52,7 @@ const Auth = () => {
           localStorage.setItem("is_admin_user", "true");
           navigate("/admin/super-admin", { replace: true });
         } else {
-          navigate(from || "/admin");
+          navigate(from || "/");
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });

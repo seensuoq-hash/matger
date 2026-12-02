@@ -21,6 +21,7 @@ export interface AdminDataGridProps<T = any> {
   emptyDescription?: string;
   onRowClick?: (row: T) => void;
   rowClassName?: (row: T, idx: number) => string;
+  mobileCard?: (row: T, rowIdx: number) => ReactNode;
   scrollable?: boolean;
   maxHeight?: string;
   loading?: boolean;
@@ -53,6 +54,7 @@ function AdminDataGrid<T = any>({
   emptyDescription = "لا توجد عناصر مطابقة للبحث أو الفلتر",
   onRowClick,
   rowClassName,
+  mobileCard,
   scrollable = true,
   maxHeight,
   loading = false,
@@ -116,11 +118,52 @@ function AdminDataGrid<T = any>({
       ? "text-center"
       : "text-right";
 
+  const emptyBlock = (
+    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
+      <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center text-3xl">
+        📭
+      </div>
+      <p className="font-semibold text-sm text-foreground">{emptyMessage}</p>
+      <p className="text-xs text-muted-foreground">{emptyDescription}</p>
+    </div>
+  );
+
   return (
+    <>
+    {mobileCard && (
+      <div className="md:hidden space-y-2.5">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/60 bg-card p-3.5 space-y-2">
+              <div className="h-4 rounded bg-muted/60 animate-pulse w-2/3" />
+              <div className="h-3 rounded bg-muted/60 animate-pulse w-1/2" />
+              <div className="h-3 rounded bg-muted/60 animate-pulse w-1/3" />
+            </div>
+          ))
+        ) : sortedData.length === 0 ? (
+          <div className="rounded-lg border border-border/60 bg-card">{emptyBlock}</div>
+        ) : (
+          sortedData.map((row, ri) => (
+            <div
+              key={rowKey(row)}
+              onClick={() => onRowClick?.(row)}
+              className={cn(
+                "rounded-xl border border-border/60 bg-card p-3.5 shadow-sm",
+                onRowClick && "cursor-pointer active:scale-[0.99] transition-transform",
+                rowClassName?.(row, ri)
+              )}
+            >
+              {mobileCard(row, ri)}
+            </div>
+          ))
+        )}
+      </div>
+    )}
     <div
       ref={gridRef}
       className={cn(
         "w-full rounded-lg overflow-hidden border border-border/60 shadow-sm",
+        mobileCard && "hidden md:block",
         scrollable && "overflow-x-auto",
         maxHeight && "overflow-y-auto"
       )}
@@ -240,6 +283,7 @@ function AdminDataGrid<T = any>({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
