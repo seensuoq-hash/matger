@@ -11,7 +11,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({ order, onT
   const StatusIcon = config.icon;
 
   return (
-    <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden animate-fade-in-up">
+    <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden animate-fade-in-up promo-card">
       <div className="px-5 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/20">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-mono font-bold text-xs">
@@ -82,7 +82,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({ order, onT
         </div>
         <div className="flex items-baseline gap-1">
           <span className="text-muted-foreground">الإجمالي:</span>
-          <span className="text-base font-black text-primary">SAR {order.total.toFixed(2)}</span>
+          <span className="text-base font-black text-primary promo-price">SAR {order.total.toFixed(2)}</span>
         </div>
       </div>
     </div>

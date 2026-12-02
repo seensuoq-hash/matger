@@ -73,7 +73,7 @@ export const AdminSidebarNav = ({
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="h-12 flex items-center justify-center border-b border-border px-3">
+      <div className="h-12 flex items-center justify-center border-b border-border px-3 promo-admin-brand">
         {collapsed ? (
           <Settings className="w-5 h-5 text-primary" />
         ) : (
@@ -85,7 +85,7 @@ export const AdminSidebarNav = ({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-2 space-y-0.5 px-2 overflow-y-auto">
+      <nav className="flex-1 py-2 space-y-0.5 px-2 overflow-y-auto promo-admin-nav">
         {visibleNavItems.map(({ to, icon: Icon, label, end, badge }) => (
           <NavLink
             key={to}

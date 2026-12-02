@@ -15,7 +15,7 @@ const Categories = () => {
   return (
     <AppLayout>
       {/* Mobile Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      <header className="md:hidden bg-primary text-primary-foreground promo-header px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button onClick={() => navigate(-1)} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform"><ArrowRight className="w-5 h-5" /></button>
         <p className="text-base font-bold">الأقسام</p>
         <div className="w-5" />
@@ -56,9 +56,9 @@ const Categories = () => {
             <button
               key={cat.id}
               onClick={() => navigate(`/search?category=${encodeURIComponent(cat.name)}`)}
-              className={`bg-card border border-border rounded-xl p-5 flex flex-col items-center gap-3 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up stagger-${Math.min(i + 1, 5)}`}
+              className={`bg-card border border-border rounded-xl p-5 flex flex-col items-center gap-3 shadow-sm hover:border-primary/50 transition-all group animate-fade-in-up promo-card stagger-${Math.min(i + 1, 5)}`}
             >
-              <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-secondary flex items-center justify-center text-3xl md:text-4xl group-hover:scale-105 transition-transform">
+              <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-secondary flex items-center justify-center text-3xl md:text-4xl group-hover:scale-105 transition-transform promo-cat-circle">
                 {cat.icon || <Package className="w-8 h-8 text-muted-foreground" />}
               </div>
               <div className="text-center">

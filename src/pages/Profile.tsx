@@ -77,7 +77,7 @@ const Profile = () => {
   return (
     <AppLayout>
       {/* Mobile Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      <header className="md:hidden bg-primary text-primary-foreground promo-header px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button onClick={() => navigate(-1)} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform"><ArrowRight className="w-5 h-5" /></button>
         <p className="text-base font-bold">حسابي</p>
         <button onClick={() => navigate("/notifications")} aria-label="الإشعارات" className="relative p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
@@ -101,14 +101,14 @@ const Profile = () => {
       <div className="px-4 md:px-0 space-y-6 pb-10" dir="rtl">
         {/* User Card & Stats */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <div className="md:col-span-6 bg-card border border-border rounded-2xl p-5 shadow-sm flex items-center gap-4 animate-fade-in-up stagger-1">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
+          <div className="md:col-span-6 bg-card border border-border rounded-2xl p-5 shadow-sm flex items-center gap-4 animate-fade-in-up stagger-1 promo-card">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 promo-avatar">
               <User className="w-8 h-8 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-lg font-bold text-foreground truncate">{displayName}</h2>
               {displayPhone && <p className="text-xs text-muted-foreground" dir="ltr">+967 {displayPhone}</p>}
-              <div className="flex items-center gap-1.5 mt-1.5">
+              <div className="flex items-center gap-1.5 mt-1.5 promo-accent-text">
                 <Gift className="w-4 h-4 text-warning" />
                 <span className="text-xs font-bold text-warning">{loyaltyPoints.toLocaleString("ar-YE")} نقطة مكافأة</span>
               </div>
@@ -123,7 +123,7 @@ const Profile = () => {
               <div
                 key={stat.label}
                 onClick={() => navigate(stat.to)}
-                className="bg-card border border-border rounded-2xl p-4 text-center shadow-sm hover:border-primary/50 cursor-pointer transition-all flex flex-col items-center justify-center"
+                className="bg-card border border-border rounded-2xl p-4 text-center shadow-sm hover:border-primary/50 cursor-pointer transition-all flex flex-col items-center justify-center promo-card"
               >
                 <p className="text-xl md:text-2xl font-black text-primary">{stat.value}</p>
                 <p className="text-[11px] text-muted-foreground mt-0.5">{stat.label}</p>
@@ -156,7 +156,7 @@ const Profile = () => {
                     onClick={() => navigate(to)}
                     className="w-full px-4 py-3.5 flex items-center gap-3 hover:bg-muted/40 active:bg-muted/60 transition-colors"
                   >
-                    <Icon className="w-4 h-4 text-primary shrink-0" />
+                    <Icon className="w-4 h-4 text-primary shrink-0 promo-icon" />
                     <span className="text-xs md:text-sm font-medium flex-1 text-right text-foreground">{label}</span>
                     <ChevronLeft className="w-4 h-4 text-muted-foreground" />
                   </button>

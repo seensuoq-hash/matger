@@ -17,7 +17,7 @@ export const OrdersHeaderBar = ({
   return (
     <>
       {/* Mobile Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      <header className="md:hidden bg-primary text-primary-foreground promo-header px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button
           onClick={() => navigate(-1)}
           aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform"

@@ -8,7 +8,7 @@ export const ChatHeader = ({ onBack }: ChatHeaderProps) => {
   return (
     <>
       {/* Mobile Header */}
-      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+      <header className="md:hidden bg-primary text-primary-foreground promo-header px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
         <button onClick={onBack} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
           <ArrowRight className="w-5 h-5" />
         </button>
@@ -23,7 +23,7 @@ export const ChatHeader = ({ onBack }: ChatHeaderProps) => {
       <div className="hidden md:flex items-center justify-between px-6 py-4 border-b border-border bg-muted/20">
         <div className="flex items-center gap-3.5">
           <div className="relative">
-            <div className="w-11 h-11 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 flex items-center justify-center text-primary promo-avatar">
               <Bot className="w-6 h-6" />
             </div>
             <span className="absolute bottom-0 right-0 w-3 h-3 bg-success border-2 border-card rounded-full" />

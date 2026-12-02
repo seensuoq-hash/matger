@@ -102,7 +102,7 @@ const Orders = () => {
                 onClick={() => setActiveTab(i)}
                 className={`shrink-0 text-xs font-bold px-4 py-2 rounded-xl transition-all ${
                   activeTab === i
-                    ? "bg-primary text-primary-foreground shadow-sm"
+                    ? "bg-primary text-primary-foreground shadow-sm promo-tab-active"
                     : "bg-card text-muted-foreground border border-border hover:text-foreground"
                 }`}
               >
@@ -154,7 +154,7 @@ const Orders = () => {
             </p>
             <button
               onClick={() => navigate("/")}
-              className="bg-primary text-primary-foreground text-xs font-bold px-6 py-2.5 rounded-xl hover:bg-primary/90 transition-all"
+              className="bg-primary text-primary-foreground text-xs font-bold px-6 py-2.5 rounded-xl hover:bg-primary/90 transition-all promo-cta"
             >
               تصفح المتجر
             </button>
