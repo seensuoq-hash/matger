@@ -63,6 +63,7 @@ const About = () => {
         <div className="bg-card rounded-2xl md:rounded-3xl p-6 md:p-10 border border-border shadow-sm text-center animate-fade-in">
           <img src="/logo-mark.png" alt="سين | Seen" className="w-20 h-20 rounded-3xl mx-auto mb-4 shadow-md" />
           <h2 className="text-2xl md:text-3xl font-black text-foreground mb-1">سين | Seen - قطع غيار السيارات</h2>
+          <button onClick={() => navigate("/brand")} className="text-xs font-bold text-primary hover:underline mb-1">عرض الهوية البصرية للعلامة</button>
           <p className="text-xs font-bold text-primary mb-3">الإصدار المعتمد 2.4.0</p>
           <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             منصتك المتكاملة والموثوقة لشراء وتوريد قطع غيار السيارات الأصلية والمعتمدة. نربطك مباشرة بأكبر المستودعات والوكلاء في اليمن ودول الخليج، مع توفير ضمان استبدال وشحن سريع لجميع المحافظات اليمنية.
