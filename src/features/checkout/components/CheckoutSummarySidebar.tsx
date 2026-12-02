@@ -34,7 +34,7 @@ export const CheckoutSummarySidebar: React.FC<CheckoutSummarySidebarProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4">
+      <div className="bg-card rounded-2xl border border-border p-3.5 md:p-5 shadow-sm space-y-4">
         <h2 className="text-base font-bold pb-2 border-b border-border">ملخص التكلفة</h2>
         <div className="space-y-2.5 text-sm">
           <div className="flex justify-between">
@@ -68,7 +68,7 @@ export const CheckoutSummarySidebar: React.FC<CheckoutSummarySidebarProps> = ({
         <button
           onClick={onNext}
           disabled={submitting}
-          className="w-full py-3.5 bg-primary text-primary-foreground font-bold text-sm rounded-xl shadow-md hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="w-full py-2.5 md:py-3.5 bg-primary text-primary-foreground font-bold text-sm rounded-xl shadow-md hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           {submitting
             ? "جاري الإرسال..."
@@ -78,7 +78,7 @@ export const CheckoutSummarySidebar: React.FC<CheckoutSummarySidebarProps> = ({
         </button>
       </div>
 
-      <div className="bg-muted/40 rounded-2xl border border-border p-4 text-xs space-y-2 text-muted-foreground">
+      <div className="bg-muted/40 rounded-2xl border border-border p-3 md:p-4 text-xs space-y-2 text-muted-foreground">
         <div className="flex items-center gap-2 text-foreground font-bold">
           <Check className="w-4 h-4 text-success" /> ضمان قطع غيار أصلية 100%
         </div>

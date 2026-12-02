@@ -68,11 +68,11 @@ const Checkout: React.FC = () => {
 
       {/* Desktop Header */}
       <div
-        className="hidden md:flex items-center justify-between pb-6 border-b border-border mb-6"
+        className="hidden md:flex items-center justify-between pb-6 border-b border-border mb-4 md:mb-6"
         dir="rtl"
       >
         <div>
-          <h1 className="text-2xl font-black text-foreground">إتمام الطلب</h1>
+          <h1 className="text-xl md:text-2xl font-black text-foreground">إتمام الطلب</h1>
           <p className="text-sm text-muted-foreground mt-1">
             أكمل بيانات التوصيل والدفع لتأكيد طلبك
           </p>
@@ -85,11 +85,11 @@ const Checkout: React.FC = () => {
         </button>
       </div>
 
-      <div className="px-4 md:px-0 space-y-6 pb-28 md:pb-12" dir="rtl">
+      <div className="px-4 md:px-0 space-y-4 md:space-y-6 pb-28 md:pb-12" dir="rtl">
         <CheckoutProgress step={step} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 xl:col-span-8 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 items-start">
+          <div className="lg:col-span-7 xl:col-span-8 space-y-4 md:space-y-6">
             {step === 0 && (
               <CheckoutAddressStep
                 addresses={addresses}
