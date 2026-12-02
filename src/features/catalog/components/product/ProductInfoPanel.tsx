@@ -34,7 +34,7 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
   const navigate = useNavigate();
 
   return (
-    <div className="px-4 md:px-0 pt-4 md:pt-0 space-y-4 md:col-span-7">
+    <div className="px-4 md:px-0 pt-3 md:pt-0 space-y-3 md:space-y-4 md:col-span-7">
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
           {product.category}
@@ -47,7 +47,7 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
         </span>
       </div>
 
-      <h1 className="text-xl md:text-2xl lg:text-3xl font-black text-foreground leading-tight">
+      <h1 className="text-lg md:text-2xl lg:text-3xl font-black text-foreground leading-tight">
         {product.name}
       </h1>
 
@@ -85,9 +85,9 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
       </div>
 
       {/* Pricing Box */}
-      <div className="bg-muted/40 border border-border rounded-xl p-4 space-y-2">
+      <div className="bg-muted/40 border border-border rounded-xl p-3 md:p-4 space-y-1.5 md:space-y-2">
         <div className="flex items-baseline gap-3">
-          <span className="text-2xl md:text-3xl font-black text-foreground">
+          <span className="text-xl md:text-3xl font-black text-foreground">
             SAR {product.price.toFixed(2)}
           </span>
           {product.oldPrice && (
@@ -103,7 +103,7 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
 
       {/* Compatibility Highlight */}
       {product.compat && product.compat.length > 0 && (
-        <div className="bg-card border border-border rounded-xl p-3.5">
+        <div className="bg-card border border-border rounded-xl p-3 md:p-3.5">
           <p className="text-xs font-bold text-foreground mb-1">متوافق مع الموديلات التالية:</p>
           <div className="flex flex-wrap gap-1.5">
             {product.compat.map((c: string) => (
@@ -119,20 +119,20 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
       )}
 
       {/* Purchase & Quantity Controls */}
-      <div className="pt-2 space-y-3">
+      <div className="pt-1 md:pt-2 space-y-2.5 md:space-y-3">
         <div className="flex items-center gap-4">
           <span className="text-xs font-bold text-foreground">الكمية:</span>
           <div className="flex items-center border border-border rounded-lg overflow-hidden bg-card">
             <button
               onClick={() => setQty(Math.max(1, qty - 1))}
-              className="w-10 h-10 flex items-center justify-center hover:bg-muted active:bg-muted/80 transition-colors"
+              className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center hover:bg-muted active:bg-muted/80 transition-colors"
             >
               <Minus className="w-4 h-4" />
             </button>
             <span className="w-12 text-center text-sm font-bold text-foreground">{qty}</span>
             <button
               onClick={() => setQty(qty + 1)}
-              className="w-10 h-10 flex items-center justify-center hover:bg-muted active:bg-muted/80 transition-colors"
+              className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center hover:bg-muted active:bg-muted/80 transition-colors"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -153,13 +153,13 @@ export const ProductInfoPanel: React.FC<ProductInfoPanelProps> = ({
           <button
             onClick={onAddToCart}
             disabled={!product.inStock}
-            className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-3.5 px-6 rounded-xl hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
+            className="flex-1 bg-primary text-primary-foreground font-bold text-sm py-2.5 px-4 md:py-3.5 md:px-6 rounded-xl hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
           >
             أضف إلى السلة — SAR {(product.price * qty).toFixed(2)}
           </button>
           <button
             onClick={() => navigate("/quote-request")}
-            className="flex-1 bg-secondary text-secondary-foreground border border-border font-bold text-sm py-3.5 px-6 rounded-xl hover:bg-muted transition-all active:scale-[0.98]"
+            className="flex-1 bg-secondary text-secondary-foreground border border-border font-bold text-sm py-2.5 px-4 md:py-3.5 md:px-6 rounded-xl hover:bg-muted transition-all active:scale-[0.98]"
           >
             طلب تسعيرة خاصة
           </button>

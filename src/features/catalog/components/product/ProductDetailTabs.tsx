@@ -59,9 +59,9 @@ export const ProductDetailTabs: React.FC<ProductDetailTabsProps> = ({
         ))}
       </div>
 
-      <div className="py-6">
+      <div className="py-4 md:py-6">
         {activeTab === "details" && (
-          <div className="bg-card border border-border rounded-xl p-6 space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 md:p-6 space-y-3">
             <h3 className="text-sm font-bold text-foreground mb-3">تفاصيل ومميزات القطعة</h3>
             {[
               "قطعة غيار معتمدة ومطابقة للمواصفات القياسية OEM",
@@ -78,7 +78,7 @@ export const ProductDetailTabs: React.FC<ProductDetailTabsProps> = ({
         )}
 
         {activeTab === "compatibility" && (
-          <div className="bg-card border border-border rounded-xl p-6 space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 md:p-6 space-y-3">
             <h3 className="text-sm font-bold text-foreground mb-3">
               المركبات والموديلات المتوافقة مع هذه القطعة
             </h3>
@@ -99,7 +99,7 @@ export const ProductDetailTabs: React.FC<ProductDetailTabsProps> = ({
         {activeTab === "reviews" && (
           <div className="space-y-6 max-w-2xl">
             {/* Review Submission Form */}
-            <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+            <div className="bg-card border border-border rounded-xl p-4 md:p-6 space-y-4">
               <h3 className="text-sm font-bold text-foreground">أضف تقييمك للقطعة</h3>
               <div className="flex gap-1.5 mb-2">
                 {[1, 2, 3, 4, 5].map((s) => (
@@ -128,7 +128,7 @@ export const ProductDetailTabs: React.FC<ProductDetailTabsProps> = ({
             </div>
 
             {/* Existing Customer Reviews List */}
-            <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+            <div className="bg-card border border-border rounded-xl p-4 md:p-6 space-y-4">
               <h3 className="text-sm font-bold text-foreground">
                 تقييمات وتجارب المشترين ({dbReviews?.length || 0})
               </h3>

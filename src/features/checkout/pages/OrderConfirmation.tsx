@@ -32,7 +32,7 @@ const OrderConfirmation = () => {
     );
   }
 
-  const total = state.total ?? 0;
+  const total = Number(state.total) || 0;
   const paymentMethod = state.paymentMethod ?? "—";
   const estimatedDays = state.estimatedDays ?? "2-4 أيام عمل";
   const addressLine = state.address ? `${state.address.city}، ${state.address.detail}` : "—";

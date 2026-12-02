@@ -10,6 +10,7 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import MaintenanceGuard from "@/components/MaintenanceGuard";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { Loader2 } from "lucide-react";
 
 // Page loading indicator
@@ -97,8 +98,9 @@ const App = () => (
                 <Toaster />
                 <Sonner />
                 <MaintenanceGuard>
-                  <Suspense fallback={<PageLoader />}>
-                    <Routes>
+                  <ErrorBoundary>
+                    <Suspense fallback={<PageLoader />}>
+                      <Routes>
                       {/* Public routes */}
                       <Route path="/" element={<Index />} />
                       <Route path="/product/:id" element={<ProductDetail />} />
@@ -206,8 +208,9 @@ const App = () => (
                       <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
 
                       <Route path="*" element={<NotFound />} />
-                    </Routes>
-                  </Suspense>
+                      </Routes>
+                    </Suspense>
+                  </ErrorBoundary>
                 </MaintenanceGuard>
               </CompareProvider>
             </CartProvider>
