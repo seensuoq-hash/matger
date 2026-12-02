@@ -162,6 +162,28 @@ html[data-brand-theme="promo"] {
   --promo-navy: 219 81% 23%;
 }
 
+/* Dark mode under the promo brand theme: keep dark surfaces; promo tokens
+   would otherwise override .dark because of attribute-selector specificity. */
+html[data-brand-theme="promo"].dark {
+  --background: 220 20% 10%;
+  --primary: 213 85% 55%;
+  --accent: 211 100% 55%;
+}
+html[data-brand-theme="promo"].dark .promo-trust-item,
+html[data-brand-theme="promo"].dark .promo-cat-circle {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+html[data-brand-theme="promo"].dark .promo-cat-circle svg,
+html[data-brand-theme="promo"].dark .promo-cat-circle span {
+  color: hsl(var(--accent));
+}
+html[data-brand-theme="promo"].dark .promo-card {
+  box-shadow: 0 4px 16px -6px hsl(0 0% 0% / 0.5);
+}
+html[data-brand-theme="promo"].dark .promo-price { color: hsl(211 100% 60%); }
+
 /* Mobile header: navy-to-blue gradient, deep rounded bottom */
 html[data-brand-theme="promo"] .promo-header {
   background: linear-gradient(150deg, hsl(219 81% 18%) 0%, hsl(219 81% 30%) 55%, hsl(211 100% 42%) 100%);
