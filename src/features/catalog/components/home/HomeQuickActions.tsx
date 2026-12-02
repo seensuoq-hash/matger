@@ -14,7 +14,7 @@ export const HomeQuickActions = ({ onNavigate }: HomeQuickActionsProps) => {
 
   return (
     <div
-      className="flex justify-around px-4 py-4 md:px-0 md:py-0 md:grid md:grid-cols-4 md:gap-4 md:mb-8 animate-fade-in-up stagger-2"
+      className="flex justify-around px-3 py-3 md:px-0 md:py-0 md:grid md:grid-cols-4 md:gap-4 md:mb-8 animate-fade-in-up stagger-2"
       dir="rtl"
     >
       {actions.map(({ icon: Icon, label, desc, to }) => (
@@ -23,7 +23,7 @@ export const HomeQuickActions = ({ onNavigate }: HomeQuickActionsProps) => {
           onClick={() => onNavigate(to)}
           className="flex flex-col items-center md:items-start gap-1.5 md:gap-2 group md:bg-card md:border md:border-border md:p-4 md:rounded-xl md:hover:border-primary/50 md:transition-all"
         >
-          <div className="w-12 h-12 md:w-10 md:h-10 rounded-xl bg-card md:bg-primary/10 shadow-sm md:shadow-none flex items-center justify-center text-primary transition-all group-hover:shadow-md group-active:scale-95">
+          <div className="w-10 h-10 md:w-10 md:h-10 rounded-xl bg-card md:bg-primary/10 shadow-sm md:shadow-none flex items-center justify-center text-primary transition-all group-hover:shadow-md group-active:scale-95">
             <Icon className="w-5 h-5" />
           </div>
           <div className="text-center md:text-right">

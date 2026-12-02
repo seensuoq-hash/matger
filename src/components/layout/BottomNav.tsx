@@ -17,7 +17,7 @@ const BottomNav = () => (
         to={to}
         end={to === "/"}
         className={({ isActive }) =>
-          `flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-xs font-medium transition-colors relative ${
+          `flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[44px] text-[11px] font-medium transition-colors relative ${
             isActive ? "text-primary" : "text-muted-foreground"
           }`
         }
@@ -27,7 +27,7 @@ const BottomNav = () => (
             {isActive && (
               <span className="absolute -top-2.5 w-8 h-0.5 bg-primary rounded-full" />
             )}
-            <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
+            <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.5 : 2} />
             <span className={isActive ? "font-bold" : ""}>{label}</span>
           </>
         )}
