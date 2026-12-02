@@ -87,7 +87,7 @@ const Checkout: React.FC = () => {
       </div>
 
       <div className="px-4 md:px-0 space-y-4 md:space-y-6 pb-28 md:pb-12" dir="rtl">
-        <CheckoutProgress step={step} />
+        <CheckoutProgress currentStep={step} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 items-start">
           <div className="lg:col-span-7 xl:col-span-8 space-y-4 md:space-y-6">
@@ -136,34 +136,30 @@ const Checkout: React.FC = () => {
 
             {step === 2 && (
               <CheckoutReviewStep
+                items={items}
+                totalItems={totalItems}
+                format={format}
                 selectedAddr={selectedAddr}
                 selectedPayment={selectedPayment}
                 selectedExchange={selectedExchange}
-                transferType={transferType}
-                senderName={senderName}
-                senderPhone={senderPhone}
-                notes={notes}
-                onNotesChange={setNotes}
+                currency={currency}
               />
             )}
           </div>
 
           <CheckoutSummarySidebar
-            items={items}
             totalItems={totalItems}
             subtotal={subtotal}
             discount={discount}
             discountAmount={discountAmount}
-            afterDiscount={afterDiscount}
             vat={vat}
             deliveryFee={deliveryFee}
             total={total}
-            currency={currency}
+            coupon={coupon}
             format={format}
             step={step}
             submitting={submitting}
             onNext={handleNext}
-            onCurrencyChange={setCurrencyCode}
           />
         </div>
 
