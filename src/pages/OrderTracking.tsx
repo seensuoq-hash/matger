@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Truck, Search, Loader2, AlertCircle } from "lucide-react";
+import { Truck, Search, Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,9 +86,20 @@ const OrderTracking: React.FC = () => {
 
   return (
     <AppLayout>
+      {/* Mobile Header */}
+      <header className="md:hidden bg-primary text-primary-foreground px-4 flex items-center justify-between h-[var(--nav-height)] sticky top-0 z-10">
+        <button onClick={() => navigate(-1)} aria-label="رجوع" className="p-2.5 -m-2.5 flex items-center justify-center active:scale-95 transition-transform">
+          <ArrowRight className="w-5 h-5" />
+        </button>
+        <h1 className="text-base font-bold flex items-center gap-1.5">
+          <Truck className="w-4 h-4" /> تتبع مسار الشحنة
+        </h1>
+        <div className="w-5" />
+      </header>
+
       <div className="max-w-4xl mx-auto px-4 py-6" dir="rtl">
-        {/* Breadcrumb / Top Bar */}
-        <div className="flex items-center justify-between pb-6 border-b border-border mb-6">
+        {/* Breadcrumb / Top Bar (desktop) */}
+        <div className="hidden md:flex items-center justify-between pb-6 border-b border-border mb-6">
           <div>
             <h1 className="text-2xl font-black text-foreground">تتبع مسار الشحنة</h1>
             <p className="text-sm text-muted-foreground mt-1">
