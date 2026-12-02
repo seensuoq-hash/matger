@@ -32,10 +32,10 @@ const AdminQuotes = () => {
     const matchStatus = statusFilter === "الكل" || q.status === statusFilter;
     const term = debouncedSearch.toLowerCase();
     const matchSearch =
-      q.part_name.toLowerCase().includes(term) ||
+      (q.part_name || "").toLowerCase().includes(term) ||
       (q.oem && q.oem.toLowerCase().includes(term)) ||
-      q.vehicle_make.toLowerCase().includes(term) ||
-      q.vehicle_model.toLowerCase().includes(term);
+      (q.vehicle_make || "").toLowerCase().includes(term) ||
+      (q.vehicle_model || "").toLowerCase().includes(term);
     return matchStatus && matchSearch;
   });
 
