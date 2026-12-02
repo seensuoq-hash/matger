@@ -22,6 +22,7 @@ const Checkout: React.FC = () => {
     total,
     totalItems,
     deliveryFee,
+    zone,
     format,
     currency,
     setCurrencyCode,
@@ -92,10 +93,16 @@ const Checkout: React.FC = () => {
           <div className="lg:col-span-7 xl:col-span-8 space-y-4 md:space-y-6">
             {step === 0 && (
               <CheckoutAddressStep
+                currency={currency}
+                setCurrencyCode={setCurrencyCode}
                 addresses={addresses}
                 selectedAddress={selectedAddress}
-                onSelectAddress={setSelectedAddress}
-                isLoggedIn={!!user}
+                setSelectedAddress={setSelectedAddress}
+                selectedAddr={selectedAddr}
+                zone={zone}
+                deliveryFee={deliveryFee}
+                subtotal={subtotal}
+                format={format}
               />
             )}
 
