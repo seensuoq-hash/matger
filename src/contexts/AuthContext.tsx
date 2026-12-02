@@ -131,7 +131,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(newUser);
 
       if (newUser) {
-        await checkRole(newUser.id, newUser.email);
+        // Defer: awaiting supabase calls inside onAuthStateChange holds the
+        // client's internal auth lock and stalls every later query.
+        setTimeout(() => {
+          if (isMounted) void checkRole(newUser.id, newUser.email);
+        }, 0);
       } else {
         setIsAdmin(false);
         setIsModerator(false);
