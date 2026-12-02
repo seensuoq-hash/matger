@@ -29,10 +29,10 @@ export const WeeklyDealsGrid = ({
           <div
             key={item.id}
             onClick={() => onNavigate(`/product/${item.id}`)}
-            className="bg-card border border-border rounded-xl shadow-sm p-3.5 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
+            className="bg-card border border-border rounded-xl shadow-sm p-2.5 md:p-3.5 cursor-pointer hover:border-primary/50 transition-all flex flex-col justify-between"
           >
             <div>
-              <div className="w-full aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2.5 relative overflow-hidden">
+              <div className="w-full aspect-[4/3] md:aspect-square bg-secondary rounded-lg flex items-center justify-center mb-2.5 relative overflow-hidden">
                 <img src={item.image} alt={item.name} className="w-3/4 h-3/4 object-contain" />
                 {item.discount && (
                   <span className="absolute top-1.5 right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">
