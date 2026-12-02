@@ -70,6 +70,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const Chat = lazy(() => import("./pages/Chat"));
 const QuoteRequest = lazy(() => import("./pages/QuoteRequest"));
 const About = lazy(() => import("./pages/About"));
+const Brand = lazy(() => import("./pages/Brand"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Terms = lazy(() => import("./pages/Terms"));
@@ -108,6 +109,7 @@ const App = () => (
                       <Route path="/search" element={<Search />} />
                       <Route path="/deals" element={<Deals />} />
                       <Route path="/about" element={<About />} />
+                      <Route path="/brand" element={<Brand />} />
                       <Route path="/terms" element={<Terms />} />
                       <Route path="/onboarding" element={<Onboarding />} />
                       <Route path="/auth" element={<Auth />} />
