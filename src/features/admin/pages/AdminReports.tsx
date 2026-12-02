@@ -108,18 +108,18 @@ const AdminReports = () => {
         {/* Charts Row 2: Regions & Customer Types */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <SalesByRegionChart
-            data={regionSales}
+            regionSales={regionSales}
             onExport={() => handleExport("regions")}
           />
           <CustomerTypeChart
-            data={customerTypeRevenue}
+            customerTypeRevenue={customerTypeRevenue}
             onExport={() => handleExport("customers")}
           />
         </div>
 
         {/* Row 3: Top Products Table */}
         <TopProductsCard
-          products={topProducts}
+          topProducts={topProducts}
           onExport={() => handleExport("products")}
         />
       </div>

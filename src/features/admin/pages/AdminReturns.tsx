@@ -40,8 +40,8 @@ const AdminReturns = () => {
   const filtered = returns.filter((r) => {
     const matchStatus = statusFilter === "الكل" || r.status === statusFilter;
     const matchSearch =
-      r.id.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-      r.product.toLowerCase().includes(debouncedSearch.toLowerCase());
+      (r.id || "").toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+      (r.product || "").toLowerCase().includes(debouncedSearch.toLowerCase());
     return matchStatus && matchSearch;
   });
 

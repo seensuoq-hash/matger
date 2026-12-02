@@ -56,7 +56,7 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
           const found = mapped.find((c) => c.code === prev.code);
           if (found) return found;
           // Prefer SAR as default; fall back to first
-          return mapped.find((c) => c.code === "SAR") || mapped[0];
+          return mapped.find((c) => c.code === "SAR") || mapped[0] || prev;
         });
         setError(null);
       } else {
